@@ -8,11 +8,10 @@ module CORE (
 	input logic RSTn,
 	input logic [31:0] ROM_Ins,
 	input logic [31:0] RAM_R_Data,
-	input logic [31:0] PC_out,
 	
-	output logic [31:0] PC_in,
+	output logic [31:0] PC_out,
 	output logic CONTROL_MemRead,
-	output logic CONTROL_MemtoReg,
+	output logic [1:0] CONTROL_MemtoReg,
 	output logic CONTROL_MemWrite,
 	output logic [31:0] RAM_W_Data,
 	output logic [31:0] RAM_Addr
@@ -22,7 +21,7 @@ module CORE (
 
 // CONTROL
 logic CONTROL_Branch;
-logic [1:0] CONTROL_ALUOp;	// *** Puede variar si añadimos nuevos formatos... (U,J,B,L,I,R -> 
+logic [2:0] CONTROL_ALUOp;	// *** Puede variar si añadimos nuevos formatos... (U,J,B,L,I,R -> 
 // COMO LO HACEMOS : 
 						//METEMOS TODOS LOS FORMATOS EN CONTROL (no es necesario...)
 						// Metemos solo los que la ALU diferencia 
@@ -43,13 +42,14 @@ logic [3:0] ALU_CONTROL_out;	// !!!!!! MIRAR ANCHO EN ALU_CONTROL.sv !!!!!!
 
 // MUXes
 logic [31:0] MUX_2, MUX_3,MUX_4; // MUX_1 === PC_in ...
+// PC
+logic [31:0] PC_in;
 
 // Sumadores
 logic [31:0] MUX_1_A;
 assign MUX_1_A = PC_out + 32'd4;
 logic [31:0] MUX_1_B;
-assign MUX_1_B = PC_out + INM_GEN_out; // !!!!!!! Revisar si ya vienen asignados los bits en tal caso o hay que ajustar los que cogemos aqui !!!!!
-
+assign MUX_1_B = (CONTROL_AuipcLui[0]==0)? PC_out + INM_GEN_out : BR_R_Data1 + INM_GEN_out; // !!!!!!! Revisar si ya vienen asignados los bits en tal caso o hay que ajustar los que cogemos aqui !!!!!
 
 
 CONTROL	CONTROL	(

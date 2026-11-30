@@ -1,4 +1,4 @@
-module ROM #(parameter ROM_R_Addr_width = 10, parameter ROM_Ins_length=32, parameter txt="datos.txt")
+module ROM #(parameter ROM_R_Addr_width = 10, parameter ROM_Ins_length=32, parameter txt="Fibonacci_Maq.txt")
 (
 	input  logic [ROM_R_Addr_width-1:0] ROM_R_Addr,  // 10 bits de dirección para 1024 posiciones
 	output logic [ROM_Ins_length-1:0] ROM_Ins   // 32 bits de ancho para la memoria de instrucciones
@@ -9,10 +9,11 @@ module ROM #(parameter ROM_R_Addr_width = 10, parameter ROM_Ins_length=32, param
 	 
     // Inicialización a partir del fichero de texto
 	 
-    initial begin
-        $readmemh(txt, memoria); //introducir fichero de texto, mh es en hexa, mb es en binario
-    end
+ initial begin
+ 
+	  $readmemh({"../../Ensamblador/", txt}, memoria); //introducir fichero de texto, mh es en hexa, mb es en binario
+ end
 
-	assign ROM_Ins = memoria[ROM_R_Addr]; // LECTURA ASÍNCRONA
+assign ROM_Ins = memoria[ROM_R_Addr]; // LECTURA ASÍNCRONA
 
 endmodule 

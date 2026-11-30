@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+module tb_singlecycle();
 // CASOS CRITICOS
 	// DATAPATH:
 		// BR:
@@ -10,14 +12,13 @@
 	//CONTROLPATH
 		// CONTROL
 		// ALU_CONTROL
-	// OTROS:
 
 // Nodos
 logic        CLK, RSTn;
-logic [31:0] PC_in, PC_out;
-logic [31:0] ROM_Ins;
+logic [31:0] ROM_Ins, PC_out;
 logic [31:0] RAM_R_Data, RAM_W_Data, RAM_Addr;
 logic        CONTROL_MemRead, CONTROL_MemWrite, CONTROL_MemtoReg;
+parameter T=20;
 
 CORE core_dut (
         // Entradas
@@ -25,9 +26,8 @@ CORE core_dut (
         .RSTn(RSTn),
         .ROM_Ins(ROM_Ins),
         .RAM_R_Data(RAM_R_Data),
-        .PC_out(PC_out),
+	.PC_out(PC_out),
         // Salidas
-        .PC_in(PC_in),
         .CONTROL_MemRead(CONTROL_MemRead),
         .CONTROL_MemtoReg(CONTROL_MemtoReg),
         .CONTROL_MemWrite(CONTROL_MemWrite),
@@ -35,7 +35,7 @@ CORE core_dut (
         .RAM_Addr(RAM_Addr)
         );
 
-ROM #(.txt("datos.txt")) rom_dut (
+ROM #(.txt("Fibonacci_Maq.txt")) rom_dut (
         // Entradas
         .ROM_R_Addr(PC_out[11:2]),
         // Salidas
@@ -52,3 +52,15 @@ RAM ram_dut (
         // Salidas
         .RAM_R_Data(RAM_R_Data)
         );
+		  
+always #(T/2) CLK = ~CLK;
+
+initial begin 
+	CLK=0;RSTn=1;
+	end
+	
+endmodule
+
+
+		  
+		  
