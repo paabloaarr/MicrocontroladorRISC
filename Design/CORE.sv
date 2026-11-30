@@ -105,4 +105,10 @@ ALU_CONTROL ALU_CONTROL (
 
 assign PC_in = ( (CONTROL_Branch && ALU_zero) == 0)? MUX_1_A : MUX_1_B;
 
+PC PC(
+	.CLK(CLK),
+	.RSTn(RSTn),
+	.PC_in(PC_in),
+	.PC_out(PC_out)
+        );
 endmodule 
