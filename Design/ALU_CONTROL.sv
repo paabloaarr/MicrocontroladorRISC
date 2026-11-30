@@ -1,7 +1,7 @@
 module ALU_CONTROL (
 	input logic [3:0] ALU_CONTROL_Ins,
 	input logic [2:0] ALU_CONTROL_ALUOp,
-	output logic [3:0] ALU_CONTROL_Out
+	output logic [3:0] ALU_CONTROL_out
 );
 
 
@@ -36,7 +36,7 @@ logic [2:0] funct3;
 
 assign funct7 = ALU_CONTROL_Ins[3];
 assign funct3 = ALU_CONTROL_Ins[2:0];
-assign ALU_CONTROL_Out = opcode_enum;
+assign ALU_CONTROL_out = opcode_enum;
 
 always_comb begin
 unique case(ALU_CONTROL_ALUOp) //la salida de control decidira el caso

@@ -1,30 +1,30 @@
 module BR (
     input  logic        CLK, 			//Reloj
-    input  logic        clear,	   //Pone a cero. Activo a nivel bajo.
-    input  logic        Reg_Write,  //Habilitación a nivel alto
-    input  logic [4:0]  Read_Reg1,  //Elige que registro leer
-    input  logic [4:0]  Read_Reg2,  //Elige que registro leer
-    input  logic [4:0]  Write_Reg,  //Elige en que registro escribir
-    input  logic [31:0] Write_Data, //Dato a escribir
-    output logic [31:0] Read_Data1, //Dato a leer
-    output logic [31:0] Read_Data2  //Dato a leer
+    input  logic        RSTn,	   //Pone a cero. Activo a nivel bajo.
+    input  logic        BR_RegWrite,  //Habilitación a nivel alto
+    input  logic [4:0]  BR_R_reg1,  //Elige que registro leer
+    input  logic [4:0]  BR_R_reg2,  //Elige que registro leer
+    input  logic [4:0]  BR_W_reg,  //Elige en que registro escribir
+    input  logic [31:0] BR_W_Data, //Dato a escribir
+    output logic [31:0] BR_R_Data1, //Dato a leer
+    output logic [31:0] BR_R_Data2  //Dato a leer
 );
 //Declaración de los registros
 logic [31:0][31:0] registro; //La posición cero debe estar a cero siempre
 
 //Escritura síncrona
 always_ff @(posedge CLK)
-	if (!clear)
+	if (!RSTn)
 		registro <= '0;
-	else if (Reg_Write) begin
+	else if (BR_RegWrite) begin
 		
-		if (Write_Reg == 0)
-			registro[Write_Reg] <= '0;
+		if (BR_W_reg == 0)
+			registro[BR_W_reg] <= '0;
 		else 
-			registro[Write_Reg] <= Write_Data;
+			registro[BR_W_reg] <= BR_W_Data;
 	end
 		
 //Lectura asíncrona
-assign Read_Data1 = registro[Read_Reg1];
-assign Read_Data2 = registro[Read_Reg2];
+assign BR_R_Data1 = registro[BR_R_reg1];
+assign BR_R_Data2 = registro[BR_R_reg2];
 endmodule
