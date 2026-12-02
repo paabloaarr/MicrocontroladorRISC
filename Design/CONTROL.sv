@@ -8,7 +8,8 @@ module CONTROL (
     output logic       CONTROL_MemWrite,      // 1 si se escribe en memoria
     output logic       CONTROL_ALUSrc,        // 1 si le llega un inmediato a la ALU
     output logic       CONTROL_RegWrite,      // 1 si se escribe en un registro
-    output logic [1:0] CONTROL_AuipcLui       // Entrada A de la ALU: 00 = PC, 01 = 0, 10 = rs1
+    output logic [1:0] CONTROL_AuipcLui,      // Entrada A de la ALU: 00 = PC, 01 = 0, 10 = rs1
+    output logic       CONTROL_J
 );
 
     // Opcodes (tabla de la green card)
@@ -54,6 +55,7 @@ module CONTROL (
         CONTROL_ALUSrc   = 1'b0;
         CONTROL_RegWrite = 1'b0;
         CONTROL_AuipcLui = A_RS1;
+        CONTROL_J = 0;
 
         case (CONTROL_Ins)           // rd = destino, M[] = memoria de datos, rs = fuente
             OP_R: begin              // rd = rs1 op rs2
@@ -102,9 +104,10 @@ module CONTROL (
                 CONTROL_Branch   = 1'b1;     // salta con Branch AND Zero
                 CONTROL_AuipcLui = A_ZERO;   // entrada A de la ALU = 0
                 CONTROL_ALUOp    = ALUOP_JALR;// AND -> 0 -> Zero = 1; sumador usa rs1
+                CONTROL_J = 1;
             end
             default: ;               // opcode desconocido: se quedan los valores por defecto
         endcase
     end
 
-endmodule 
+endmodule
