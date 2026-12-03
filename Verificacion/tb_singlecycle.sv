@@ -56,7 +56,9 @@ RAM ram_dut (
 always #(T/2) CLK = ~CLK;
 
 initial begin
-	CLK=0;RSTn=1;
+	CLK=0;RSTn=0;
+        @(negedge CLK)
+        RSTn=1;
 	end
 
 endmodule
