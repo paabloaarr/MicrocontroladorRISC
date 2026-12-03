@@ -14,7 +14,7 @@ logic [data_width-1:0] memoria [0:2**(addr_width) -1];	// Memoria de 1024 posici
 	always_ff @(posedge CLK or negedge RSTn)
 	begin
 		if (!RSTn)
-			memoria <= '{default : '0};
+			memoria <= '{default : 'X};
 
 		else if  (RAM_memWrite == 1)						// Cuando el Memwrite esta activo, se habilita la escritura
 			memoria[RAM_Addr] <= RAM_W_Data;			// Le pasa a la memoria el data in (Síncrono)

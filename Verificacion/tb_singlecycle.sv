@@ -30,7 +30,7 @@ RAM ram_dut (
         // Entradas
         .CLK(CLK),
         .RSTn(RSTn),
-        .RAM_Addr(RAM_Addr[9:0]),
+        .RAM_Addr(RAM_Addr[11:2]),
         .RAM_W_Data(RAM_W_Data),
         .RAM_memWrite(CONTROL_MemWrite),
         .RAM_memRead(CONTROL_MemRead),
