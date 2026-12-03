@@ -45,6 +45,7 @@ ROM #(.txt("Fibonacci_Maq.txt")) rom_dut (
 RAM ram_dut (
         // Entradas
         .CLK(CLK),
+        .RSTn(RSTn),
         .RAM_Addr(RAM_Addr),
         .RAM_W_Data(RAM_W_Data),
         .RAM_memWrite(CONTROL_MemWrite),

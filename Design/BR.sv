@@ -15,11 +15,11 @@ logic [31:0][31:0] registro; //La posición cero debe estar a cero siempre
 //Escritura síncrona
 always_ff @(posedge CLK or negedge RSTn)
 	if (!RSTn)
-		registro <= '0;
+		registro <= 0;
 	else if (BR_RegWrite) begin
 
 		if (BR_W_reg == 0)
-			registro[BR_W_reg] <= '0;
+			registro[BR_W_reg] <= 0;
 		else
 			registro[BR_W_reg] <= BR_W_Data;
 	end

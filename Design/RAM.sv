@@ -14,7 +14,7 @@ logic [data_width-1:0] memoria [0:2**(addr_width) -1];	// Memoria de 1024 posici
 	always_ff @(posedge CLK or negedge RSTn)
 	begin
 		if (!RSTn)
-			memoria[RAM_Addr] <= 32'd0;
+			memoria <= '{default : '0};
 
 		else if  (RAM_memWrite == 1)						// Cuando el Memwrite esta activo, se habilita la escritura
 			memoria[RAM_Addr] <= RAM_W_Data;			// Le pasa a la memoria el data in (Síncrono)
@@ -24,8 +24,7 @@ always_comb begin									// Lee el valor de la memoria de forma asíncrona,
 	if (RAM_memRead == 1)begin
 		RAM_R_Data = memoria[RAM_Addr];
 	end else begin
-		RAM_R_Data = '0;
+		RAM_R_Data = 0;
 	end
 end
 endmodule
-
