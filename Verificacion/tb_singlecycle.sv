@@ -38,14 +38,14 @@ CORE core_dut (
 
 ROM #(.txt("Fibonacci_Maq.txt")) rom_dut (
         // Entradas
-        .ROM_R_Addr(PC_out[9:0]),
+        .ROM_R_Addr(PC_out[11:2]),
         // Salidas
         .ROM_Ins(ROM_Ins)
         );
 RAM ram_dut (
         // Entradas
         .CLK(CLK),
-        .RAM_Addr(RAM_Addr[9:0]),
+        .RAM_Addr(RAM_Addr),
         .RAM_W_Data(RAM_W_Data),
         .RAM_memWrite(CONTROL_MemWrite),
         .RAM_memRead(CONTROL_MemRead),
