@@ -30,8 +30,8 @@ module CONTROL (
         ALUOP_BRANCH = 3'b001,
         ALUOP_R      = 3'b010,
         ALUOP_I      = 3'b011,
-        ALUOP_JAL    = 3'b100,   // fuerza AND -> Zero = 1; sumador: PC + imm
-        ALUOP_JALR   = 3'b101;   // fuerza AND -> Zero = 1; sumador: rs1 + imm
+        ALUOP_JAL    = 3'b100;   // fuerza AND -> Zero = 1; sumador: PC + imm
+
 
     // Dato que se escribe en rd (mux 3:1 de la derecha de la memoria)
     localparam logic [1:0]
@@ -103,7 +103,7 @@ module CONTROL (
                 CONTROL_MemtoReg = WB_PC4;   // el dato es PC + 4
                 CONTROL_Branch   = 1'b1;     // salta con Branch AND Zero
                 CONTROL_AuipcLui = A_ZERO;   // entrada A de la ALU = 0
-                CONTROL_ALUOp    = ALUOP_JALR;// AND -> 0 -> Zero = 1; sumador usa rs1
+                CONTROL_ALUOp    = ALUOP_JAL;// AND -> 0 -> Zero = 1; sumador usa rs1
                 CONTROL_J = 1;
             end
             default: ;               // opcode desconocido: se quedan los valores por defecto

@@ -43,11 +43,11 @@ unique case(ALU_CONTROL_ALUOp) //la salida de control decidira el caso
 	//FORMATO U, SOLO USA ADD
 	3'b000:
 	opcode_enum=ADD;
-	
+
 	//FORMATO SB
 	3'b001:
 	begin
-		unique case(funct3)
+		case(funct3)
 			3'b001: opcode_enum=BNE;
 			3'b100: opcode_enum=BLT;
 			3'b110: opcode_enum=BLTU;
@@ -55,8 +55,23 @@ unique case(ALU_CONTROL_ALUOp) //la salida de control decidira el caso
 		endcase
 	end
 
-	//FORMATO I (IGUAL QUE EL R, SIN SUBI)
+	//FORMATO R
 	3'b010:
+	begin
+		unique case(funct3)
+		3'b000: opcode_enum = (!funct7)? ADD : SUB;
+		3'b001: opcode_enum=SLL;
+		3'b010: opcode_enum=SLT;
+		3'b011: opcode_enum=SLTU;
+		3'b100: opcode_enum=XOR;
+		3'b101: opcode_enum = (!funct7)? SRL : SRA;
+		3'b110: opcode_enum=OR;
+		3'b111: opcode_enum=AND;
+		endcase
+	end
+
+	//FORMATO I (IGUAL QUE EL R, SIN SUBI)
+	3'b011:
 	begin
 		unique case(funct3)
 		3'b000: opcode_enum=ADD;
@@ -70,28 +85,13 @@ unique case(ALU_CONTROL_ALUOp) //la salida de control decidira el caso
 		endcase
 	end
 
-	//FORMATO R
-	3'b011:
-	begin
-		unique case(funct3)
-		3'b000: opcode_enum = (!funct7)? ADD : SUB;
-		3'b001: opcode_enum=SLL;
-		3'b010: opcode_enum=SLT;
-		3'b011: opcode_enum=SLTU;
-		3'b100: opcode_enum=XOR;
-		3'b101: opcode_enum = (!funct7)? SRL : SRA;
-		3'b110: opcode_enum=OR;
-		3'b111: opcode_enum=AND;
-		endcase
-	end
-	
 	//FORMATO J
 	3'b100:
 	opcode_enum=AND; //fuerza resultado a 0
-	
+
 	default: opcode_enum=ADD; //evita latches
-	
+
 endcase
 end
 
-endmodule 
+endmodule

@@ -1,10 +1,9 @@
 `timescale 1ns/1ps
-module tb_singlecycle();
 // CASOS CRITICOS
 	// DATAPATH:
 		// BR:
 		// INM_GEN:
-		// ALU: 
+		// ALU:
 			// Operaciones que excedan los 32 bis (- -, - +, + -, + +)
 			// Instruccion no especificada (debe saltar default)
 			// Instruccion desconocida (X)
@@ -13,11 +12,13 @@ module tb_singlecycle();
 		// CONTROL
 		// ALU_CONTROL
 
+
+module tb_singlecycle();
 // Nodos
-logic        CLK, RSTn;
+logic        CLK, RSTn, CONTROL_MemRead, CONTROL_MemWrite;
 logic [31:0] ROM_Ins, PC_out;
 logic [31:0] RAM_R_Data, RAM_W_Data, RAM_Addr;
-logic        CONTROL_MemRead, CONTROL_MemWrite, CONTROL_MemtoReg;
+logic [1:0]  CONTROL_MemtoReg;
 parameter T=20;
 
 CORE core_dut (
@@ -41,7 +42,6 @@ ROM #(.txt("Fibonacci_Maq.txt")) rom_dut (
         // Salidas
         .ROM_Ins(ROM_Ins)
         );
-
 RAM ram_dut (
         // Entradas
         .CLK(CLK),
@@ -52,15 +52,11 @@ RAM ram_dut (
         // Salidas
         .RAM_R_Data(RAM_R_Data)
         );
-		  
+
 always #(T/2) CLK = ~CLK;
 
-initial begin 
+initial begin
 	CLK=0;RSTn=1;
 	end
-	
+
 endmodule
-
-
-		  
-		  
