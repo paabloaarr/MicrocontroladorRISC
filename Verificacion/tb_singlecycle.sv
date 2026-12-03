@@ -38,7 +38,7 @@ CORE core_dut (
 
 ROM #(.txt("Fibonacci_Maq.txt")) rom_dut (
         // Entradas
-        .ROM_R_Addr(PC_out[11:2]),
+        .ROM_R_Addr(PC_out[9:0]),
         // Salidas
         .ROM_Ins(ROM_Ins)
         );
