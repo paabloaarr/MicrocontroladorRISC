@@ -57,7 +57,7 @@ always #(T/2) CLK = ~CLK;
 
 initial begin
 	CLK=0;RSTn=0;
-        @(negedge CLK)
+         @(negedge CLK)
         RSTn=1;
 	end
 
