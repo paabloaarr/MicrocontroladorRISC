@@ -39,7 +39,7 @@ assign funct3 = ALU_CONTROL_Ins[2:0];
 assign ALU_CONTROL_out = opcode_enum;
 
 always_comb begin
-unique case(ALU_CONTROL_ALUOp) //la salida de control decidira el caso
+case (ALU_CONTROL_ALUOp) //la salida de control decidira el caso
 	//FORMATO U, SOLO USA ADD
 	3'b000:
 	opcode_enum=ADD;
@@ -48,10 +48,13 @@ unique case(ALU_CONTROL_ALUOp) //la salida de control decidira el caso
 	3'b001:
 	begin
 		case(funct3)
+			3'b000: opcode_enum=SUB;
 			3'b001: opcode_enum=BNE;
 			3'b100: opcode_enum=BLT;
+			3'b101: opcode_enum=SLT;
 			3'b110: opcode_enum=BLTU;
-			default: opcode_enum=ADD; //evita latches, de todas maneras este caso deberia ser imposible
+			3'b111: opcode_enum=SLTU;
+			default:opcode_enum=SUB;
 		endcase
 	end
 
@@ -85,9 +88,9 @@ unique case(ALU_CONTROL_ALUOp) //la salida de control decidira el caso
 		endcase
 	end
 
-	//FORMATO J
+	//FORMATO J (tanto JAL como JALr)
 	3'b100:
-	opcode_enum=AND; //fuerza resultado a 0
+	opcode_enum=AND; //fuerza resultado a 0 (es la única función de la ALU con este formato)
 
 	default: opcode_enum=ADD; //evita latches
 

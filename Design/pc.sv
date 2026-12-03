@@ -11,6 +11,6 @@ always_ff @(posedge CLK or negedge RSTn)
 	if (!RSTn)
 		PC_out <= 32'd0;          // al resetear, empieza en la primera instrucción
 	else
-		PC_out <= {2'b00,PC_in[31:2]};
+		PC_out <= PC_in;
 
 endmodule
