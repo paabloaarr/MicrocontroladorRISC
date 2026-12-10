@@ -28,7 +28,7 @@ beq x1,x5,End # Casos especiales: N=2
 
 Loop:	beq x1,x5,End # Cuando el contador llegue a N salto a End
 
-		add x2,x3,x4 # Asigno los nuevos valores a f,
+        add x2,x3,x4 # Asigno los nuevos valores a f,
         add x4,x3,x0 # f-2,
         add x3,x2,x0 # y f-1
         

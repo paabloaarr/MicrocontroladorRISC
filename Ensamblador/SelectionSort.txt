@@ -33,7 +33,7 @@
 
 
 ordenada:
-		bge  x6,x5,fin #final
+	bge  x6,x5,fin #final
         add  x8,x6,x0  #minimo actual que primero decimos que es el primero
         addi x7,x6,1   #j 
 subucle:
@@ -48,7 +48,7 @@ subucle:
         add  x8, x7, x0
         
 siguiente:
-		addi x7,x7,1
+	addi x7,x7,1
         j subucle
                
 intercambiar:
@@ -61,5 +61,5 @@ intercambiar:
         sw   x2, 0(x3)           
         sw   x1, 0(x4)           
         addi x6, x6, 1           
-		j ordenada
+	j ordenada
 fin:
