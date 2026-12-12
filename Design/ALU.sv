@@ -34,11 +34,11 @@ module ALU (
         unique case (opcode_enum)
 
         // FORMATO U
-            // LUI:     // Recicla ADD. AuipcLui = 1 mete 32'd0 en Data1 y ALUSrc = 1 mete {imm, 12'b0} (Imm Gen) en Data2; RegWrite = 1.
-            // AUIPC:   // Recicla ADD. AuipcLui = 0 mete PC en Data1 y ALUSrc = 1 mete {imm, 12'b0} (Imm Gen) en Data2; RegWrite = 1.
+            // LUI:     // Recicla ADD. AuipcLui = 2'b01 mete 32'd0 en Data1 y ALUSrc = 1 mete {imm, 12'b0} (Imm Gen) en Data2; RegWrite = 1.
+            // AUIPC:   // Recicla ADD. AuipcLui = 2'b00 mete PC en Data1 y ALUSrc = 1 mete {imm, 12'b0} (Imm Gen) en Data2; RegWrite = 1.
 
         // FORMATO UJ
-            // JAL:     // No usa la ALU (no requiere opcode). Imm Gen saca imm UJ; Control añade señal al mux del PC (PC + imm) y amplía MemtoReg para guardar PC + 4 en rd (RegWrite = 1).
+				// JAL: 		// Usa AND con Data1 = 0 para activar Zero. Destino = PC + imm; guarda PC + 4 en rd.
 
         // FORMATO SB
             // BEQ:     // Recicla SUB (Zero = 1 si Data1 == Data2). ALU_CONTROL decodifica funct3 = 000; Control activa Branch = 1 y Branch & Zero controla el mux del PC.
@@ -58,12 +58,12 @@ module ALU (
             // XORI:    // Recicla XOR. ALU_CONTROL decodifica funct3 = 100; ALUSrc = 1 carga imm I (Imm Gen) en Data2; RegWrite = 1.
             // ORI:     // Recicla OR. ALU_CONTROL decodifica funct3 = 110; ALUSrc = 1 carga imm I (Imm Gen) en Data2; RegWrite = 1.
             // ANDI:    // Recicla AND. ALU_CONTROL decodifica funct3 = 111; ALUSrc = 1 carga imm I (Imm Gen) en Data2; RegWrite = 1.
-            // SLLI:    // Recicla SLL. ALU_CONTROL decodifica funct3 = 001 y bit 30 = 0; ALUSrc = 1 mete shamt en Data2[4:0]; RegWrite = 1.
+            // SLLI:    // Recicla SLL. ALU_CONTROL decodifica funct3 = 001; ALUSrc = 1 mete shamt en Data2[4:0]; RegWrite = 1.
             // SRLI:    // Recicla SRL. ALU_CONTROL decodifica funct3 = 101 y bit 30 = 0; ALUSrc = 1 mete shamt en Data2[4:0]; RegWrite = 1.
             // SRAI:    // Recicla SRA. ALU_CONTROL decodifica funct3 = 101 y bit 30 = 1; ALUSrc = 1 mete shamt en Data2[4:0]; RegWrite = 1.
             // LW:      // Recicla ADD (rs1 + imm). ALUSrc = 1 mete imm I (Imm Gen); Control activa MemRead = 1, MemtoReg = 1 y RegWrite = 1 (funct3 = 010).
-            // JALR:    // Recicla ADD (rs1 + imm). ALU_CONTROL manda ADD y ALUSrc = 1 mete imm I (Imm Gen); el mux del PC se amplía con {Result[31:1], 1'b0} y MemtoReg guarda PC + 4 en rd (RegWrite = 1).
-
+           // JALR: 		// Usa AND con Data1 = 0 para activar Zero. El CORE suma rs1 + imm y pone a 0 el bit 0; guarda PC + 4 en rd.
+			  
         // FORMATO R
             ADD:        ALU_result = ALU_Data1 + ALU_Data2;
             SUB:        ALU_result = ALU_Data1 - ALU_Data2;
