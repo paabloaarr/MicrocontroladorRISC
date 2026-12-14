@@ -4,12 +4,12 @@ module CONTROL (
     output logic       CONTROL_Branch,        // 1 si hay saltos (condicionales, jal y jalr)
     output logic       CONTROL_MemRead,       // 1 si se lee la memoria
     output logic [1:0] CONTROL_MemtoReg,      // Dato que se escribe en rd: 00 = ALU, 01 = memoria, 10 = PC + 4
-    output logic [2:0] CONTROL_ALUOp,         // Tipo de operación para ALU CONTROL (101 también: sumador usa rs1)
+    output logic [2:0] CONTROL_ALUOp,         // Tipo de operación para ALU CONTROL
     output logic       CONTROL_MemWrite,      // 1 si se escribe en memoria
     output logic       CONTROL_ALUSrc,        // 1 si le llega un inmediato a la ALU
     output logic       CONTROL_RegWrite,      // 1 si se escribe en un registro
     output logic [1:0] CONTROL_AuipcLui,      // Entrada A de la ALU: 00 = PC, 01 = 0, 10 = rs1
-    output logic       CONTROL_J
+    output logic       CONTROL_J					 // Base del salto: 0 = PC, 1 = rs1 (JALR)
 );
 
     // Opcodes (tabla de la green card)
@@ -30,8 +30,7 @@ module CONTROL (
         ALUOP_BRANCH = 3'b001,
         ALUOP_R      = 3'b010,
         ALUOP_I      = 3'b011,
-        ALUOP_JAL    = 3'b100;   // fuerza AND -> Zero = 1; sumador: PC + imm
-
+        ALUOP_JAL    = 3'b100;   // fuerza AND; con entrada A = 0, Zero = 1
 
     // Dato que se escribe en rd (mux 3:1 de la derecha de la memoria)
     localparam logic [1:0]

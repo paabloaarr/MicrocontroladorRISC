@@ -2,7 +2,7 @@
 // Ejemplo : ALU_CONTROL_out (ALU_CONTROL) -> ALU_CONTROL_out (NODO) <- ALU_CONTROL_in (ALU)
 
 
-// Falta implementar el formato J
+
 module CORE (
 	input logic CLK,
 	input logic RSTn,
@@ -18,7 +18,7 @@ module CORE (
 
 // CONTROL
 logic CONTROL_Branch;
-logic [2:0] CONTROL_ALUOp;	// *** Puede variar si añadimos nuevos formatos... (U,J,B,L,I,R ->
+logic [2:0] CONTROL_ALUOp;	// Tipo de operación para ALU CONTROL
 logic CONTROL_ALUSrc;
 logic CONTROL_RegWrite;
 logic [1:0] CONTROL_AuipcLui;
@@ -36,12 +36,14 @@ logic [3:0] ALU_CONTROL_out;	// !!!!!! MIRAR ANCHO EN ALU_CONTROL.sv !!!!!!
 // MUXes
 logic [31:0] MUX_2, MUX_3,MUX_4; // MUX_2 -> AuipcLui ; MUX_3 -> ALU_Src ; MUX_4 -> MemtoReg
 // PC
-logic [31:0] PC_in; // PC está "al final" del CORE -> PC_in es una entrada del propio CORE ; PC_out es salida hacia
+logic [31:0] PC_in; // PC está "al final" del CORE -> PC_in es un nodo que entra a PC ; PC_out es salida hacia sumadores
 // Sumadores
 logic [31:0] MUX_1_A; // Entrada A del MUX_1
 assign MUX_1_A = PC_out + 32'd4;
 logic [31:0] MUX_1_B; // Entrada B del MUX_1
-assign MUX_1_B = (CONTROL_J==0)? PC_out + INM_GEN_out : BR_R_Data1 + INM_GEN_out;
+assign MUX_1_B =	(CONTROL_J==0)
+						? PC_out + INM_GEN_out
+						: ((BR_R_Data1 + INM_GEN_out) & 32'hFFFF_FFFE); // JALR: pone a 0 el bit 0
 
 CONTROL	CORE_CONTROL	(
 	// Inputs
@@ -65,8 +67,8 @@ BR	CORE_BR (
 	.BR_R_reg2 (ROM_Ins[24:20]),
 	.BR_W_reg (ROM_Ins[11:7]),
 	.BR_W_Data (MUX_4),		// MUX_4 a su entrada (RAM_R_Data es una entrada del core)
-	// Outputs
 	.BR_RegWrite (CONTROL_RegWrite),
+	// Outputs
 	.BR_R_Data1 (BR_R_Data1),
 	.BR_R_Data2 (BR_R_Data2)
 	);
