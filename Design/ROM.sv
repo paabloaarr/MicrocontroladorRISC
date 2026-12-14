@@ -11,7 +11,7 @@ module ROM #(parameter ROM_R_Addr_width = 10, parameter ROM_Ins_length=32, param
 	 
  initial begin
  
-	  $readmemh({"../../Ensamblador/", txt}, memoria); //introducir fichero de texto, mh es en hexa, mb es en binario
+	  $readmemh({"../Ensamblador/", txt}, memoria); //introducir fichero de texto, mh es en hexa, mb es en binario
  end
 
 assign ROM_Ins = memoria[ROM_R_Addr]; // LECTURA ASÍNCRONA

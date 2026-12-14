@@ -1,4 +1,4 @@
-module TinuC_FPGA_Fibonacci (
+module TinuC_peripherals (
 	input  logic        CLK,		// CLOCK_50 de la placa
 	input  logic        RSTn,		// KEY[0] (0 al pulsar)
 	input  logic [15:0] DIN,		// Switches
