@@ -1,0 +1,76 @@
+### Sucesión de Fibonacci en los displays
+# Almacena en memoria de datos los N primeros números de la sucesión de Fibonacci (N se carga en x1 con addi)
+# y muestra cada término en decimal en los 3 displays de 7 segmentos.
+
+## Definicion de los registros:
+# x1: Almacena N (maximo 17: el termino 17 es 987, el ultimo que cabe en 3 digitos)
+# x2: Almacena f (el siguiente termino de la serie)
+# x3: Almacena f-1
+# x4: Almacena f-2
+# x5: Contador de operaciones
+# x6: Puntero de direccion de memoria donde se almacena el valor
+# x7: Registro que almacena el retorno de saltos
+# x11: Direccion donde empiezan los perifericos
+# x12: Lo que queda de f mientras le voy quitando centenas y decenas
+# x13: Cifra que estoy contando
+# x14: Limite con el que comparo
+
+## Displays (direccion = x11 + offset):
+# 0(x11) -> 512: display 0 (unidades)
+# 4(x11) -> 513: display 1 (decenas)
+# 8(x11) -> 514: display 2 (centenas)
+
+## Carga de registros
+addi x1,x0,10 # Cargo N en el registro x1
+addi x4,x0,0 # El 1er termino es 0
+addi x3,x0,1 # El 2o termino es 1
+addi x5,x0,2 # Representa el numero de valores calculados en el momento que se evalua
+addi x6,x0,0 # Carga del offset inicial en el puntero
+addi x11,x0,512 # Posicion 512: donde empiezan los perifericos
+slli x11,x11,2 # La paso a bytes (x4): x11 = 2048
+
+## Programa
+add x2,x0,x4 # Registro el primer termino en f
+jal x7,Mem # Guardo y muestro el primer termino
+beq x1,x3,End # Casos especiales: N=1
+
+add x2,x0,x3 # Registro el segundo termino en f
+jal x7,Mem # Guardo y muestro el segundo termino
+beq x1,x5,End # Casos especiales: N=2
+
+Loop:	beq x1,x5,End # Cuando el contador llegue a N salto a End
+
+        add x2,x3,x4 # Asigno los nuevos valores a f,
+        add x4,x3,x0 # f-2,
+        add x3,x2,x0 # y f-1
+
+        jal x7,Mem # Guardo y muestro el termino
+
+        addi x5,x5,1 # Sumo 1 al contador
+        j Loop # Repito el bucle
+
+## Subrutina Mem: guarda f en memoria y lo muestra en decimal
+Mem:	sw x2,0(x6) # Almaceno en memoria el valor de f
+        addi x6,x6,4 # Muevo el puntero a la siguiente posicion de memoria
+        add x12,x2,x0 # Copio f para irle quitando cifras
+
+        addi x13,x0,0 # Centenas = 0
+        addi x14,x0,99 # Si quedan 99 o menos, ya no cabe otra centena
+Centenas:	bge x14,x12,FinCen # Si ya no cabe, he terminado
+        addi x12,x12,-100 # Quito una centena
+        addi x13,x13,1 # Cuento una centena mas
+        j Centenas # Vuelvo a mirar
+FinCen:	sw x13,8(x11) # Muestro las centenas en el display 2
+
+        addi x13,x0,0 # Decenas = 0
+        addi x14,x0,9 # Si quedan 9 o menos, ya no cabe otra decena
+Decenas:	bge x14,x12,FinDec # Si ya no cabe, he terminado
+        addi x12,x12,-10 # Quito una decena
+        addi x13,x13,1 # Cuento una decena mas
+        j Decenas # Vuelvo a mirar
+FinDec:	sw x13,4(x11) # Muestro las decenas en el display 1
+
+        sw x12,0(x11) # Lo que queda son las unidades: display 0
+        jalr x0,0(x7) # Retorno
+
+End:	j End # Se queda parado mostrando el ultimo termino
