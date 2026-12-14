@@ -40,7 +40,7 @@ assign ALU_CONTROL_out = opcode_enum;
 
 always_comb begin
 case (ALU_CONTROL_ALUOp) //la salida de control decidira el caso
-	//FORMATO U, SOLO USA ADD
+	//FORMATO U Y CÁLCULO DE DIRECCIÓN EN LW/SW, SOLO USAN ADD
 	3'b000:
 	opcode_enum=ADD;
 
@@ -88,9 +88,9 @@ case (ALU_CONTROL_ALUOp) //la salida de control decidira el caso
 		endcase
 	end
 
-	//FORMATO J (tanto JAL como JALr)
+	// SALTOS INCONDICIONALES (JAL Y JALR)
 	3'b100:
-	opcode_enum=AND; //fuerza resultado a 0 (es la única función de la ALU con este formato)
+	opcode_enum=AND; //da 0 porque CONTROL pone Data1 a 0
 
 	default: opcode_enum=ADD; //evita latches
 
