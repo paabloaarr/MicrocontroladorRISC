@@ -1,5 +1,5 @@
 ### Sucesión de Fibonacci
-# Almacena en memoria de datos los N primeros números de la sucesión de Fibonacci (siendo N una constante almacenada en memoria estática).
+# Almacena en memoria de datos los N primeros números de la sucesión de Fibonacci (N se carga en x1 con addi).
 
 ## Definicion de los registros:
 # x1: Almacena N

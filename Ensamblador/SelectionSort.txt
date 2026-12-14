@@ -37,7 +37,7 @@ ordenada:
         add  x8,x6,x0  #minimo actual que primero decimos que es el primero
         addi x7,x6,1   #j 
 subucle:
-		bge  x7,x9,intercambiar #si j es igual a N-1 ya hemos recorrido todo e intercambiamos
+		bge  x7,x9,intercambiar ## si j >= N ya hemos recorrido todo e intercambiamos
         slli x3,x7,2
         add  x3,x10,x3
         lw   x1,0(x3)
