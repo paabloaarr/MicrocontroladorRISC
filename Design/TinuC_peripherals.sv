@@ -32,13 +32,13 @@ module TinuC_peripherals (
 	logic [15:0] DOUT;
 
 	// ROM
-	ROM #(.ROM_R_Addr_width(10), .ROM_Ins_length(32), .txt("Fibonacci_Maq.txt")) TOP_ROM (
+	ROM #(.ROM_R_Addr_width(10), .ROM_Ins_length(32), .txt("Fibonacci_Maq.txt")) ROM (
 		.ROM_R_Addr	(PC_out[11:2]),			// Quitamos los 2 LSB: bytes -> palabra
 		.ROM_Ins	(ROM_Ins)
 	);
 
 	// CORE
-	CORE TOP_CORE (
+	CORE CORE (
 		.CLK				(CLK),
 		.RSTn				(RSTn),
 		.ROM_Ins			(ROM_Ins),
@@ -51,7 +51,7 @@ module TinuC_peripherals (
 	);
 
 	// MemController
-	MemController TOP_MEMCTRL (
+	MemController MEMCTRL (
 		.daddr		(RAM_Addr[11:2]),		// Quitamos los 2 LSB: bytes -> palabra
 		.ddata_w	(RAM_W_Data),
 		.ddata_r	(RAM_R_Data),
@@ -70,7 +70,7 @@ module TinuC_peripherals (
 	);
 
 	// RAM: 512 posiciones (0..511)
-	RAM #(.addr_width(9), .data_width(32)) TOP_RAM (
+	RAM_SmallVersion #(.addr_width(9), .data_width(32)) RAM (
 		.CLK			(CLK),
 		.RSTn			(RSTn),
 		.RAM_Addr		(mem0_addr),
@@ -81,7 +81,7 @@ module TinuC_peripherals (
 	);
 
 	// GPIO: RAM de periféricos
-	GPIO TOP_GPIO (
+	GPIO GPIO (
 		.CLK		(CLK),
 		.RSTn		(RSTn),
 		.mem1_addr	(mem1_addr),
@@ -94,8 +94,8 @@ module TinuC_peripherals (
 	);
 
 	// Decodificadores 7 segmentos: un dígito por display
-	DEC_7SEG TOP_DEC0 ( .DEC_7SEG_in(DOUT[3:0]),  .DEC_7SEG_out(HEX0) );
-	DEC_7SEG TOP_DEC1 ( .DEC_7SEG_in(DOUT[7:4]),  .DEC_7SEG_out(HEX1) );
-	DEC_7SEG TOP_DEC2 ( .DEC_7SEG_in(DOUT[11:8]), .DEC_7SEG_out(HEX2) );
+	DEC_7SEG DEC0 ( .DEC_7SEG_in(DOUT[3:0]),  .DEC_7SEG_out(HEX0) );
+	DEC_7SEG DEC1 ( .DEC_7SEG_in(DOUT[7:4]),  .DEC_7SEG_out(HEX1) );
+	DEC_7SEG DEC2 ( .DEC_7SEG_in(DOUT[11:8]), .DEC_7SEG_out(HEX2) );
 
 endmodule
