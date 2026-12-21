@@ -3,7 +3,7 @@ module GPIO (
 	input  logic        RSTn,
 
 	// Lado MemController
-	input  logic [8:0]  mem1_addr,	// Posición en periféricos (0..511, implementadas 0..7)
+	input  logic [8:0]  mem1_addr,	// Posición en periféricos (0..511, implementadas 0..9)
 	input  logic [15:0] mem1_dout,	// Dato que escribe el CORE
 	output logic [15:0] mem1_din,	// Dato que lee el CORE
 	input  logic        mem1_we,	// Escritura (sw)
@@ -14,7 +14,7 @@ module GPIO (
 	output logic [15:0] DOUT		// Dígitos hacia los decodificadores de 7 segmentos
 );
 
-	logic [15:0] perif [0:7];		// RAM de periféricos: 8 posiciones de 16 bits
+	logic [15:0] perif [0:9];		// RAM de periféricos: 10 posiciones de 16 bits
 
 	// Escritura en la RAM de periféricos
 	always_ff @(posedge CLK or negedge RSTn) begin
@@ -27,6 +27,9 @@ module GPIO (
 			perif[4] <= {15'd0, DIN[1]};					// 516: copia SW_1
 			perif[5] <= {15'd0, DIN[2]};					// 517: copia SW_2
 			perif[6] <= {15'd0, DIN[3]};					// 518: copia SW_3
+			perif[7] <= {15'd0, DIN[4]};					// 519: copia SW_4
+			perif[8] <= {15'd0, DIN[5]};					// 520: copia SW_5
+			perif[9] <= {15'd0, DIN[6]};					// 521: copia SW_6
 		end
 	end
 
@@ -35,10 +38,10 @@ module GPIO (
 
 	// Lectura de la RAM de periféricos
 	always_comb begin
-		if (mem1_re && mem1_addr <= 9'd7)					// Solo existen las posiciones 0..7
-			mem1_din = perif[mem1_addr[2:0]];				// Devuelve la posición pedida
+		if (mem1_re && mem1_addr <= 9'd9)					// Solo existen las posiciones 0..9
+			mem1_din = perif[mem1_addr[3:0]];				// Devuelve la posición pedida
 		else
-			mem1_din = 16'd0;								// Resto (520..1023): 0
+			mem1_din = 16'd0;								// Resto (522..1023): 0
 	end
 
 endmodule
