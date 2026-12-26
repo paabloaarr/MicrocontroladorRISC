@@ -50,10 +50,10 @@ endclass
 // 3. INTERFACE
 // ============================================================================
 
-interface TinuC_interface (input logic CLK);
+interface tinuc_if (input logic CLK);
 
     // Declaracion de señales
-	 
+
     // Entradas del CORE
     logic RSTn;
     logic [31:0] ROM_Ins;
@@ -63,12 +63,31 @@ interface TinuC_interface (input logic CLK);
     logic [31:0] PC_out;
     logic CONTROL_MemRead;
     logic CONTROL_MemWrite;
-    logic [31:0] RAM_W_Data;
     logic [31:0] RAM_Addr;
+    logic [31:0] RAM_W_Data;
+
+    // Señales internas del CORE
+    logic [31:0][31:0] registros;
 
     // Clocking block
 
+    clocking cb @(negedge CLK);
+        default input #1step output #1ns;
+        input PC_out, CONTROL_MemRead, CONTROL_MemWrite, RAM_Addr, RAM_R_Data, RAM_W_Data, registros;
+        output ROM_Ins;
+    endclocking
+
     // Modports
+
+    modport dut (
+        input CLK, RSTn, ROM_Ins,
+        output PC_out, CONTROL_MemRead, CONTROL_MemWrite, RAM_Addr, RAM_R_Data, RAM_W_Data, registros
+    );
+
+    modport tb (
+        clocking cb,
+        output RSTn
+    );
 
 endinterface
 
@@ -77,7 +96,7 @@ endinterface
 // 4. PROGRAM
 // ============================================================================
 
-program test;
+program test (tinuc_if.tb intf);
 
     // Declaracion e instanciacion de objetos
 
@@ -98,13 +117,37 @@ endprogram
 // 5. ADAPTER
 // ============================================================================
 
-module adapter;
+module adapter (tinuc_if.dut intf);
 
     // Conexion de la interface con el CORE
 
+    CORE core_dut (
+        .CLK(intf.CLK),
+        .RSTn(intf.RSTn),
+        .PC_out(intf.PC_out),
+        .ROM_Ins(intf.ROM_Ins),
+        .CONTROL_MemRead(intf.CONTROL_MemRead),
+        .CONTROL_MemWrite(intf.CONTROL_MemWrite),
+        .RAM_Addr(intf.RAM_Addr),
+        .RAM_R_Data(intf.RAM_R_Data),
+        .RAM_W_Data(intf.RAM_W_Data)
+    );
+
     // Conexion o modelo de memoria de datos
 
+    RAM ram_dut (
+        .CLK(intf.CLK),
+        .RSTn(intf.RSTn),
+        .RAM_memRead(intf.CONTROL_MemRead),
+        .RAM_memWrite(intf.CONTROL_MemWrite),
+        .RAM_Addr(intf.RAM_Addr[11:2]),
+        .RAM_R_Data(intf.RAM_R_Data),
+        .RAM_W_Data(intf.RAM_W_Data)
+    );
+
     // Acceso a señales internas del CORE
+
+    assign intf.registros = core_dut.CORE_BR.registro;
 
 endmodule
 
@@ -116,14 +159,20 @@ endmodule
 module tb_singlecycle_avanzado;
 
     // Parametros y señales
+    localparam CLK_PERIOD = 20;
+    logic CLK = 0;
 
     // Instancia de la interface
+    tinuc_if intf (.CLK(CLK));
 
     // Instancia del adapter
+    adapter dut (intf.dut);
 
     // Instancia del program
+    test test_inst (intf.tb);
 
     // Generacion de reloj
+    always #(CLK_PERIOD/2) CLK = ~CLK;
 
     // Aserciones concurrentes
 
