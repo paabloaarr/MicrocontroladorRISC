@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TinuC · Guía técnica del testbench avanzado</title>
+<style>
+:root{--ink:#172a3d;--muted:#526478;--blue:#245c9c;--blue-bg:#eaf2fc;--teal:#086c62;--teal-bg:#e8f6f1;--purple:#6b4498;--purple-bg:#f2ecfa;--line:#d6e0e8;--bg:#f4f7fa}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:65px}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.49 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1000px;margin:auto;padding:28px 30px 35px}h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.13;letter-spacing:-.04em;margin:8px 0 10px}h2{font-size:1.35rem;letter-spacing:-.025em;margin:0 0 12px;line-height:1.2}h3{font-size:.98rem;margin:10px 0 5px}p{margin:6px 0 10px}p:last-child{margin-bottom:0}a{color:var(--blue)}.eyebrow{font-size:.75rem;letter-spacing:.07em;color:var(--muted);font-weight:700;text-transform:uppercase}.sub{color:var(--muted);margin:0 0 15px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:15px 0 10px}.metric{border:1px solid var(--line);border-radius:8px;background:white;padding:13px 10px}.metric b{display:block;color:var(--teal);font-size:1.65rem;line-height:1.15;letter-spacing:-.03em}.metric span{display:block;color:var(--muted);font-size:.78rem;margin-top:3px}nav{display:flex;flex-wrap:wrap;gap:4px;position:sticky;top:0;background:var(--bg);z-index:5;padding:8px 0;border-bottom:1px solid var(--line)}nav a{text-decoration:none;color:var(--ink);font-size:.81rem;padding:5px 8px;border-radius:4px}nav a:hover,nav a:focus-visible{background:var(--blue-bg);color:var(--blue)}section{background:white;border:1px solid var(--line);border-radius:11px;padding:20px 23px;margin-top:15px}.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.panel{padding:10px 13px;border:1px solid var(--line);border-radius:8px;background:#fafcfd}.panel h3{margin:0 0 6px}.small,small{font-size:.82rem;color:var(--muted)}code{font:0.91em ui-monospace,SFMono-Regular,Consolas,monospace;background:#edf2f6;border-radius:4px;padding:2px 3px;overflow-wrap:anywhere}.actual{color:var(--blue);background:var(--blue-bg);border-color:#b9d1e9}.ref{color:var(--purple);background:var(--purple-bg);border-color:#d6c6e8}.ok{color:var(--teal);background:var(--teal-bg);border-color:#b1dcd0}.node{border:1px solid var(--line);border-radius:7px;padding:8px;text-align:center;min-width:0}.node strong,.node small{display:block}.node.actual{background:var(--blue-bg);border-color:#b9d1e9}.node.ref{background:var(--purple-bg);border-color:#d6c6e8}.node.ok{background:var(--teal-bg);border-color:#b1dcd0}.arrow{text-align:center;font-size:.81rem;color:var(--muted);margin:3px 0}.lane{display:grid;align-content:space-between;gap:4px;border:1px solid var(--line);padding:9px;border-radius:8px}.lane-title{font-size:.74rem;letter-spacing:.04em;font-weight:700;text-transform:uppercase}.duo{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:4px;align-items:center}.bus{text-align:center;font-size:.69rem;color:var(--blue);line-height:1.3}.bus b{display:block;font-size:1rem}.diagram{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:12px;margin:10px 0}.source{max-width:390px;margin:auto;background:white}.state{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}.state span{border:1px solid var(--line);background:white;padding:3px 5px;border-radius:4px;font-size:.75rem}.timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}.phase{padding:8px;border-top:3px solid var(--blue);background:#f3f6fa;border-radius:4px;font-size:.8rem}.phase b{display:block;margin-bottom:4px}.phase:last-child{border-color:var(--teal)}.note{border-left:3px solid var(--blue);background:var(--blue-bg);border-radius:0 5px 5px 0;padding:8px 11px;margin:10px 0;font-size:.86rem}.word{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;text-align:center;margin:8px 0;font-family:ui-monospace,Consolas,monospace}.word>div{padding:6px}.word .hi{flex:20;background:var(--purple-bg);color:var(--purple)}.word .lo{flex:12;background:#fff0d9;color:#895216}.word strong,.word small{display:block}.word small{font-size:.72rem;color:inherit}.calc{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:5px;align-items:center;text-align:center;font:700 .83rem ui-monospace,Consolas,monospace;margin:7px 0}.calc span:not(.sym){padding:8px 2px;background:#f0f3f7;border-radius:5px;overflow-wrap:anywhere}.calc span:last-child{background:var(--teal-bg);color:var(--teal)}.bar{display:flex;height:35px;border-radius:6px;overflow:hidden;margin:6px 0 9px}.bar div{display:flex;align-items:center;justify-content:center;font-size:.76rem;color:white;font-weight:700;border-right:2px solid white}.bar div:last-child{border:0}.bar .r{flex:10;background:#245c9c}.bar .i{flex:6;background:#427c9a}.bar .s{flex:3;background:#56758a}.bar .b{flex:6;background:#6b4498}.bar .x{flex:6;background:#086c62}table{width:100%;border-collapse:collapse;font-size:.84rem;margin:5px 0}th,td{text-align:left;padding:6px 7px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f1f5f9;font-weight:700}tr:last-child td{border-bottom:0}.count{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}.green{color:var(--teal);font-weight:700}.assertions td:first-child{width:31%;font-weight:600}.foot{font-size:.75rem;color:var(--muted);margin-top:15px}ul{padding-left:19px;margin:5px 0}li{margin:3px 0}.sequence{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:7px 0}.sequence span{background:#edf3f9;padding:5px 8px;border-radius:4px;font-size:.79rem;font-weight:650}.sequence b{font-size:.8rem;color:var(--muted)}
+@media(max-width:680px){main{padding:15px 10px 22px}.metrics,.timeline{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:10px}.cols{grid-template-columns:1fr}section{padding:15px 12px}nav{position:static}.bar div{font-size:.67rem}.calc{font-size:.72rem}.duo .node{padding:6px 3px}th,td{padding:5px}}@media print{body{background:white;font-size:10pt}main{max-width:none;padding:0}nav{display:none}section{break-inside:avoid;padding:12px;margin-top:9px}h2,h3{break-after:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body><main>
+<header>
+<div class="eyebrow">ISDIGI · TinuC SingleCycle · Fase II–III</div>
+<h1>Testbench avanzado · Guía técnica</h1>
+<p class="sub">Arquitectura, decisiones de implementación y resultados de la versión validada el 1/01/2027.</p>
+<div class="metrics">
+<div class="metric"><b>31</b><span>instrucciones implementadas</span></div>
+<div class="metric"><b>10.104</b><span>instrucciones correctas</span></div>
+<div class="metric"><b>100 %</b><span>cobertura funcional mostrada</span></div>
+<div class="metric"><b>0</b><span>fallos y fallos de aserción</span></div>
+</div>
+</header>
+<nav aria-label="Índice"><a href="#arquitectura">Arquitectura</a><a href="#ciclo">Ejecución</a><a href="#modelo">Modelo</a><a href="#estimulos">Estímulos</a><a href="#cobertura">Cobertura</a><a href="#aserciones">Aserciones</a><a href="#validacion">Alcance</a></nav>
+<section id="arquitectura">
+<h2>1. Arquitectura</h2>
+<div class="diagram">
+<div class="source node"><strong>Program · test_inst</strong><small>RCSG (req) o instrucciones dirigidas</small></div>
+<div class="arrow">↓ Misma instrucción de 32 bits ↓</div>
+<div class="cols">
+<div class="lane">
+<div class="lane-title" style="color:var(--blue)">DUT</div>
+<div class="node actual"><strong>interface · intf</strong><small>ROM_Ins → modport dut</small></div>
+<div class="arrow">↓ adapter · dut</div>
+<div class="duo">
+<div class="node actual"><strong>CORE</strong><small>core_dut</small></div>
+<div class="bus">Addr[11:2], W_Data, control<b>→</b><b>←</b>R_Data</div>
+<div class="node actual"><strong>RAM</strong><small>ram_dut<br>1024 × 32</small></div>
+</div>
+<div class="arrow">↓ Estado observado mediante cb</div>
+<div class="state"><span>PC_out</span><span>registros</span><span>memoria</span></div>
+</div>
+<div class="lane">
+<div class="lane-title" style="color:var(--purple)">Referencia</div>
+<div class="node ref"><strong>Scoreboard · scb</strong><small>golden_model(inst)</small></div>
+<div class="arrow">↓ Ejecución de referencia</div>
+<div class="state"><span>pc_ref</span><span>registros_ref</span><span>memoria_ref</span></div>
+</div>
+</div>
+<div class="arrow">↓ Estado observado frente a estado esperado ↓</div>
+<div class="node ok"><strong>scb.comprobar() → cvg.sample()</strong><small>Comparación, registro de errores y cobertura funcional</small></div>
+</div>
+<p class="small">El TOP conecta el program y el adapter mediante la interface, genera el reloj e incluye las aserciones concurrentes. El program sustituye a la ROM; la RAM es el módulo real del diseño. El acceso jerárquico sirve para observar el estado interno, no para modificarlo.</p>
+</section>
+<section id="ciclo">
+<h2>2. Ejecución de una instrucción</h2>
+<div class="timeline">
+<div class="phase"><b>0 ns · negedge</b>Guardar operandos de referencia anteriores.</div>
+<div class="phase"><b>1 ns</b>Aplicar ROM_Ins mediante cb.</div>
+<div class="phase"><b>10 ns · posedge</b>Actualizar CORE y RAM; muestrear aserciones.</div>
+<div class="phase"><b>20 ns · negedge</b>Actualizar modelo, comparar y registrar cobertura.</div>
+</div>
+<p class="small"><code>clocking cb @(negedge CLK)</code> · entrada <code>#1step</code>, salida <code>#1ns</code> · período 20 ns. Reset activo a nivel bajo, fuera del cb; se aplica un NOP durante el reset. Los operandos anteriores se conservan para los cruces aunque la instrucción modifique el registro fuente.</p>
+</section>
+<section id="modelo">
+<h2>3. Scoreboard y Golden Model</h2>
+<div class="cols">
+<div class="panel ref"><h3>Estado independiente</h3><ul><li>PC: <code>pc_ref</code>.</li><li>32 registros: <code>registros_ref</code>.</li><li>1024 palabras: <code>memoria_ref</code>.</li></ul></div>
+<div class="panel actual"><h3>Comparación completa</h3><p>Tras cada instrucción se contrasta el estado completo mediante <code>!==</code> y se acumulan las diferencias en el registro de errores.</p></div>
+</div>
+<p style="margin-top:10px">Implementación directa de la semántica RISC-V, sin reutilizar las salidas de la ALU del CORE. Las familias R e I ALU comparten el <code>case</code> de <code>funct3</code> y seleccionan RS2 o el inmediato como segundo operando. El PC avanza 4 por defecto; los saltos ajustan el PC esperado. Se mantiene x0 a cero.</p>
+</section>
+<section id="estimulos">
+<h2>4. Estrategia de generación</h2>
+<div class="sequence"><span>Reset</span><b>→</b><span>RAM</span><b>→</b><span>Dirigidas</span><b>→</b><span>R / I ALU / I shift / B</span><b>→</b><span>Opcodes exclusivos</span></div>
+<div class="cols">
+<div class="panel"><h3>Inicialización mediante instrucciones</h3><p>RAM: 1024 palabras aleatorias de 32 bits mediante LUI, ADDI, SW y avance de x2 en 4 bytes (4096 instrucciones).</p><p>Registros x1–x31: LUI + ADDI; renovación cada 100 iteraciones R/I y antes de B y opcodes exclusivos.</p></div>
+<div class="panel"><h3>Carga de cualquier dato de 32 bits</h3>
+<div class="word"><div class="hi"><small>dato[31:12]</small><strong>12345</strong></div><div class="lo"><small>dato[11:0]</small><strong>800</strong></div></div>
+<div class="calc"><span>0x12346000</span><span class="sym">+</span><span>−2048</span><span class="sym">=</span><span>0x12345800</span></div>
+<p class="small"><code>parte_alta = dato[31:12] + dato[11]</code> compensa la extensión de signo de ADDI.</p></div>
+</div>
+<h3>RCSG</h3>
+<p>Una variable <code>inst</code> de 32 bits y nueve constraints por opcode. <code>set_tipo_inst()</code> activa solo una. I ALU e I shift se generan por separado mediante restricciones adicionales, para evitar que los desplazamientos queden diluidos entre las demás codificaciones.</p>
+<h3>Pruebas dirigidas</h3>
+<p>Extremos y cero de inmediatos; desbordamientos de 32 bits; comparaciones con/sin signo; shifts de 0, 31, 32 y 33; x0; SW/LW; saltos tomados y no tomados; casos de JALR y AUIPC.</p>
+</section>
+<section id="cobertura">
+<h2>5. Cobertura funcional</h2>
+<div class="bar" aria-label="31 instrucciones: R 10, I ALU 6, I shift 3, B 6, opcodes exclusivos 6"><div class="r">R · 10</div><div class="i">I ALU · 6</div><div class="s">Shift · 3</div><div class="b">B · 6</div><div class="x">Otras · 6</div></div>
+<p class="small">100 muestras por bin de instrucción. Cobertura de instrucciones ponderada por número de bins de cada familia.</p>
+<div class="cols">
+<div class="panel"><h3>Coverpoints auxiliares</h3><table><tbody><tr><td>rs1, rs2, rd</td><td>32 índices por rol</td></tr><tr><td>Inmediatos I/S/B/U/J</td><td>Mín., −, 0, +, máx.</td></tr><tr><td>Shamt</td><td>0–31</td></tr><tr><td>Saltos condicionales</td><td>6 × 2 resultados</td></tr></tbody></table></div>
+<div class="panel"><h3>Cross de cobertura</h3><table><thead><tr><th>Combinación</th><th class="count">Bins</th></tr></thead><tbody><tr><td>R × signo RS1</td><td class="count">30</td></tr><tr><td>R × signo RS2</td><td class="count">30</td></tr><tr><td>I ALU × signo inmediato</td><td class="count">18</td></tr><tr><td>B × signo inmediato</td><td class="count">18</td></tr><tr><td><strong>Total</strong></td><td class="count green">96</td></tr></tbody></table><small>Una muestra mínima por bin auxiliar o cruzado.</small></div>
+</div>
+<p style="margin-top:10px">R, I ALU, I shift y B se repiten hasta alcanzar sus objetivos específicos de cobertura (límite: 100.000 iteraciones por bloque). LW, SW, JALR, LUI, AUIPC y JAL se ejecutan 100 veces cada una. La inicialización y las pruebas dirigidas también contribuyen a la cobertura acumulada.</p>
+<p class="small">La condición de salto se obtiene del Golden Model, no comparando PC con PC + 4. Los ceros de inmediatos de I ALU y B se fuerzan mediante pruebas dirigidas.</p>
+</section>
+<section id="aserciones">
+<h2>6. Aserciones concurrentes</h2>
+<table class="assertions"><thead><tr><th>Propiedad</th><th>Comprobación</th></tr></thead><tbody>
+<tr><td>Reset</td><td>PC = 0 mientras RSTn = 0.</td></tr>
+<tr><td>CORE definido</td><td>PC, instrucción, controles y registros sin X/Z tras reset.</td></tr>
+<tr><td>Lectura definida</td><td>Dirección y dato conocidos cuando MemRead está activo.</td></tr>
+<tr><td>Escritura definida</td><td>Dirección y dato conocidos cuando MemWrite está activo.</td></tr>
+<tr><td>x0</td><td>Siempre cero fuera de reset.</td></tr>
+<tr><td>Control de memoria</td><td>MemRead para LW y MemWrite para SW exclusivamente.</td></tr>
+<tr><td>LW</td><td>RAM_Addr = RS1 + inmediato I.</td></tr>
+<tr><td>SW</td><td>RAM_Addr = RS1 + inmediato S; RAM_W_Data = RS2.</td></tr>
+</tbody></table>
+<div class="note"><strong>Dirección completa:</strong> las propiedades de LW/SW comprueban los 32 bits del bus antes del recorte [11:2] de la RAM. Así se detectan errores que podrían quedar ocultos al comparar únicamente el estado de memoria.</div>
+</section>
+<section id="validacion">
+<h2>7. Validación y alcance</h2>
+<p><strong class="green">Questa: 10.104/10.104 instrucciones correctas, 100 % de cobertura mostrada y 0 fallos de aserciones.</strong> Tiempo simulado: 202.120 ns.</p>
+<p class="small">El testbench verifica CORE + RAM de TinuC SingleCycle, no la búsqueda de instrucciones mediante una ROM real ni el pipeline. El indexado de RAM reproduce [11:2], sin comprobar excepciones de alineación o rango. El 100 % corresponde a los objetivos definidos, no a todas las combinaciones posibles.</p>
+</section>
+<footer class="foot">Referencia: <a href="https://github.com/paabloaarr/MicrocontroladorRISC/blob/(FASE-2)-tb_singlecycle_avanzado/Verificacion/tb_singlecycle_avanzado.sv">tb_singlecycle_avanzado.sv · rama (FASE-2)-tb_singlecycle_avanzado</a> · Blob de la versión validada: <code>591c7043426a6f3678a02b6cc300e000c3b2e72e</code>. Resultados de Questa aportados por el equipo el 1/01/2027.</footer>
+</main></body></html>

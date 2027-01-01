@@ -20,7 +20,7 @@ CORE core_dut (
         .RAM_Addr(RAM_Addr)
         );
 
-ROM #(.txt("Fibonacci_Maq21.txt")) rom_dut (		// FIBONACCI -> GENERA NUMERO CADA 10 CICLOS -> 200ns
+ROM #(.txt("Fibonacci_Maq.txt")) rom_dut (		// FIBONACCI -> GENERA NUMERO CADA 10 CICLOS -> 200ns (este comentario era con Maq21)
         // Entradas
         .ROM_R_Addr(PC_out[11:2]),              // Solo aquí "quitamos" los 2 LSB -> El PC debe llevar la cuenta "real"
         // Salidas
