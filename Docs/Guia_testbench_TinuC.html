@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TinuC · Guía de lectura del testbench avanzado</title>
+<style>
+:root{--ink:#172a3d;--muted:#526478;--blue:#245c9c;--blue-bg:#eaf2fc;--teal:#086c62;--teal-bg:#e8f6f1;--purple:#6b4498;--purple-bg:#f2ecfa;--line:#d6e0e8;--surface:#fff;--bg:#f4f7fa;--amber:#9a5316;--amber-bg:#fff4e5}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:72px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.53 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1070px;margin:auto;padding:36px 34px 52px}header{border-bottom:1px solid var(--line);padding-bottom:22px}h1{font-size:clamp(2rem,4vw,3rem);line-height:1.13;margin:10px 0 11px;letter-spacing:-.045em}h2{font-size:1.65rem;line-height:1.2;letter-spacing:-.025em;margin:0 0 10px}h3{font-size:1.09rem;margin:16px 0 8px}p{margin:8px 0 13px}a{color:var(--blue)}.eyebrow{font-size:.77rem;letter-spacing:.115em;text-transform:uppercase;font-weight:750;color:var(--muted)}.lead{font-size:1.05rem;max-width:790px;color:var(--muted)}.muted,small{color:var(--muted)}small{font-size:.8rem}section{margin-top:28px;padding:27px 28px;background:white;border:1px solid var(--line);border-radius:16px}nav{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:5;background:var(--bg);padding:11px 0;border-bottom:1px solid var(--line)}nav a{text-decoration:none;color:var(--ink);font-size:.84rem;padding:6px 9px;border-radius:6px}nav a:hover,nav a:focus-visible{background:var(--blue-bg);color:var(--blue)}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:21px 0 0}.metric{border:1px solid var(--line);background:white;border-radius:12px;padding:13px 15px}.metric b{display:block;color:var(--teal);font-size:1.7rem;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.035em}.metric span{display:block;font-size:.81rem;margin-top:6px;color:var(--muted)}.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;align-items:start}.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.panel{padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:#fafcfd}.panel h3{margin:0 0 7px}.panel p:last-child{margin-bottom:0}.actual{color:var(--blue);background:var(--blue-bg);border-color:#b9d1e9}.ref{color:var(--purple);background:var(--purple-bg);border-color:#d6c6e8}.ok{color:var(--teal);background:var(--teal-bg);border-color:#b1dcd0}.note{border-left:4px solid var(--blue);background:var(--blue-bg);padding:10px 14px;border-radius:0 8px 8px 0;margin:13px 0;color:var(--ink)}.warn{border-color:var(--amber);background:var(--amber-bg)}.note p{margin:0}.small{font-size:.87rem}code{font:0.91em ui-monospace,SFMono-Regular,Consolas,monospace;background:#edf2f6;border-radius:4px;padding:2px 4px;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#182a3d;color:#edf4fa;padding:14px 16px;border-radius:9px;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;margin:10px 0}pre code{background:none;padding:0;color:inherit}figure{margin:15px 0}figcaption{font-size:.82rem;color:var(--muted);margin:7px 0}.node{border:1px solid var(--line);background:white;border-radius:9px;padding:10px 12px;text-align:center;min-width:0}.node strong{display:block}.node small{display:block;line-height:1.3;margin-top:4px}.node.actual{background:var(--blue-bg);border-color:#b9d1e9}.node.ref{background:var(--purple-bg);border-color:#d6c6e8}.node.ok{background:var(--teal-bg);border-color:#b1dcd0}.arrow{text-align:center;color:var(--muted);font-size:1.25rem;line-height:1.3}.arrow small{display:inline;font-size:.74rem;vertical-align:middle}.architecture{background:#f8fafc;border:1px solid var(--line);padding:16px;border-radius:12px}.source{max-width:400px;margin:auto}.lanes{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}.lane{display:grid;align-content:space-between;gap:5px;border:1px solid var(--line);border-radius:10px;padding:12px;background:white;min-width:0}.lane-name{font-size:.77rem;text-transform:uppercase;letter-spacing:.06em;font-weight:750;color:var(--blue)}.lane.ref-lane .lane-name{color:var(--purple)}.duo{display:grid;grid-template-columns:1fr minmax(0,1fr) 1fr;align-items:center;gap:5px}.duo .node{padding:8px 5px}.bus{text-align:center;font-size:.7rem;line-height:1.2}.bus b{display:block;color:var(--blue);font-size:1.25rem}.observe{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}.observe span{border:1px solid #cad6e0;background:white;border-radius:5px;padding:3px 6px;font-size:.76rem}.merge{text-align:center;padding:8px;color:var(--muted);font-size:.83rem}.legend{display:flex;gap:15px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-top:8px}.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--blue)}.dot.purple{background:var(--purple)}.dot.green{background:var(--teal)}.timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;position:relative;margin:14px 0}.phase{border-top:3px solid var(--line);padding:12px 9px 5px;position:relative;font-size:.82rem}.phase:before{content:"";position:absolute;width:10px;height:10px;border:2px solid white;box-shadow:0 0 0 1px var(--blue);border-radius:50%;background:var(--blue);top:-7px;left:8px}.phase b{display:block;margin-bottom:4px}.phase:nth-child(3){border-color:var(--blue)}.phase:last-child:before{background:var(--teal);box-shadow:0 0 0 1px var(--teal)}.wave{display:block;width:100%;height:auto}.clock-wrap{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:9px 12px}.clock-label{font-size:.8rem;white-space:nowrap;color:var(--muted)}.clock-grid{display:grid;grid-template-columns:42px 1fr;align-items:center}.squarewave{height:34px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;margin:8px 0}.squarewave i{border-bottom:3px solid var(--blue);height:24px;display:block}.squarewave i:nth-child(odd){border-bottom:0;border-top:3px solid var(--blue);border-right:3px solid var(--blue)}.squarewave i:nth-child(2){border-right:3px solid var(--blue)}.edge-labels{display:grid;grid-template-columns:repeat(4,1fr);margin-left:42px;color:var(--muted);font-size:.74rem;text-align:right}.edge-labels span{padding-right:2px}.formula{font-size:.9rem;font-weight:600}.dataword{display:flex;border:1px solid #b8c5d3;border-radius:9px;overflow:hidden;margin:6px 0 10px;font-family:ui-monospace,Consolas,monospace;text-align:center}.dataword div{padding:12px 6px}.dataword .high{flex:20;background:var(--purple-bg);color:var(--purple)}.dataword .low{flex:12;background:var(--amber-bg);color:var(--amber);border-left:1px solid var(--line)}.dataword b{display:block;font-size:1.3rem}.dataword small{display:block;color:inherit}.calc{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:8px;align-items:center;text-align:center;margin:14px 0}.calc .panel{padding:10px 6px}.calc b{display:block;font:700 clamp(.76rem,1.8vw,1.08rem) ui-monospace,Consolas,monospace}.calc small{display:block}.pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.pipeline div{border-top:4px solid var(--blue);background:#f3f7fa;border-radius:5px;padding:9px;font-size:.82rem}.pipeline strong{display:block;margin-bottom:4px}.pipeline div:nth-child(3){border-color:var(--teal)}.bar{display:flex;min-height:44px;border-radius:8px;overflow:hidden;background:#d9e3ed;margin:10px 0}.bar div{display:flex;align-items:center;justify-content:center;font-size:.84rem;font-weight:700;color:white;border-right:2px solid white}.bar div:last-child{border:0}.bar .r{background:#245c9c;flex:10}.bar .i{background:#427c9a;flex:6}.bar .shift{background:#56758a;flex:3}.bar .b{background:#6b4498;flex:6}.bar .other{background:#086c62;flex:6}table{width:100%;border-collapse:collapse;font-size:.88rem;margin:8px 0}th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f1f5f9;font-weight:700}thead th:first-child{border-radius:7px 0 0 0}thead th:last-child{border-radius:0 7px 0 0}tr:last-child td{border-bottom:0}.cross-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.matrix{font-size:.78rem;line-height:1.2;table-layout:fixed;margin:0}.matrix th,.matrix td{text-align:center;padding:4px 3px;border:2px solid white}.matrix th:first-child,.matrix td:first-child{text-align:left;width:31%;color:var(--ink);font-weight:600}.matrix td.hit{background:#d9eee7;color:#0b5b4e;font-weight:700}.cross-card{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fafcfd}.cross-card h3{margin:0 0 4px;font-size:.95rem}.cross-card p{margin:4px 0 8px}.assertions td:first-child{width:29%;font-weight:650}.result-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.check{color:var(--teal);font-weight:750}.footer{font-size:.85rem;color:var(--muted);padding:20px 2px}.test-cases td:nth-child(2){font-family:ui-monospace,Consolas,monospace;font-size:.84rem;white-space:normal}.tag{display:inline-block;border:1px solid #c8d6e2;border-radius:5px;padding:1px 5px;font-size:.75rem;color:var(--muted)}ul{padding-left:20px;margin:8px 0}li{margin:4px 0}.bitfield{display:grid;grid-template-columns:7fr 5fr 5fr 3fr 5fr 7fr;gap:2px;text-align:center;font-size:.77rem;margin:10px 0}.bitfield div{padding:8px 2px;background:#e6edf4;border-radius:4px;overflow-wrap:anywhere}.bitfield div:nth-child(1),.bitfield div:nth-child(4),.bitfield div:nth-child(6){background:var(--purple-bg);color:var(--purple)}.bitfield b{display:block;font-size:.82rem}.bitfield small{display:block;font-size:.7rem}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+@media(max-width:680px){main{padding:18px 12px 30px}section{padding:18px 13px;margin-top:17px;border-radius:11px}h2{font-size:1.4rem}.metrics{grid-template-columns:repeat(2,1fr)}.cols,.lanes,.cards3{grid-template-columns:1fr}.cross-grid{gap:7px}.architecture{padding:9px}.lane{padding:8px}.timeline{grid-template-columns:repeat(2,1fr);row-gap:14px}.phase{padding:8px 6px 2px}.pipeline{grid-template-columns:repeat(2,1fr)}.calc{gap:4px}.calc .panel{padding:7px 2px}.matrix{font-size:.68rem}.matrix th,.matrix td{padding:4px 1px}.cross-card{padding:5px}.cross-card h3{font-size:.85rem}nav{position:static}.bar{min-height:38px}.bar div{font-size:.7rem}th,td{padding:7px 5px}.dataword b{font-size:1.1rem}.bitfield{font-size:.64rem}.bitfield b{font-size:.7rem}}
+@media(max-width:370px){.cross-grid{grid-template-columns:1fr}.calc{grid-template-columns:1fr;gap:3px}.calc .operator{line-height:.8}.bitfield small{font-size:.6rem}}
+@media print{body{background:white;font-size:11pt}main{max-width:none;padding:0}nav{display:none}section{margin:15px 0;padding:13px;border-radius:0;break-inside:auto}h2,h3{break-after:avoid}.panel,figure,.metrics,.cross-card,tr,.pipeline,.note{break-inside:avoid}a{color:#172a3d}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body><main>
+<header>
+<div class="eyebrow">ISDIGI · TinuC SingleCycle · Fase II–III · 1 enero 2027</div>
+<h1>Cómo funciona nuestro<br>testbench avanzado</h1>
+<p class="lead">Una guía de lectura para explicar el código: qué generamos, cómo lo comprobamos y qué significa que la cobertura llegue al 100 %.</p>
+<div class="metrics" aria-label="Resultados de la simulación validada">
+<div class="metric"><b>31</b><span>instrucciones implementadas</span></div>
+<div class="metric"><b>10.104</b><span>comprobaciones correctas</span></div>
+<div class="metric"><b>100 %</b><span>cobertura funcional mostrada</span></div>
+<div class="metric"><b>0</b><span>fallos y fallos de aserción</span></div>
+</div>
+</header>
+<nav aria-label="Índice"><a href="#arquitectura">Arquitectura</a><a href="#ciclo">Un ciclo</a><a href="#modelo">Golden Model</a><a href="#estimulos">Estímulos</a><a href="#cobertura">Cobertura</a><a href="#aserciones">Aserciones</a><a href="#validacion">Validación</a></nav>
+
+<section id="arquitectura">
+<h2>1. ¿Qué estamos verificando?</h2>
+<p>El <strong>CORE y la RAM real</strong>. El programa sustituye a la ROM: genera la instrucción y la entrega directamente al CORE, sin buscarla en memoria usando el PC.</p>
+<figure>
+<div class="architecture">
+<div class="source node"><strong>RCSG · <code>req</code></strong><small>Instrucciones aleatorias válidas</small></div>
+<div class="arrow">↓ <small>inst (32 bits) · o una instrucción dirigida</small></div>
+<div class="source node"><strong>Program · <code>test_inst</code></strong><small>Coordina reset, pruebas y ejecución</small></div>
+<div class="merge">La misma instrucción va por dos caminos ↓</div>
+<div class="lanes">
+<div class="lane">
+<div class="lane-name">Diseño real (DUT)</div>
+<div class="node actual"><strong>Interface · intf</strong><small>modport tb → ROM_Ins → modport dut</small></div>
+<div class="arrow">↓</div>
+<div class="node actual"><strong>Adapter · dut</strong><small>Instancia ambos módulos físicos</small></div>
+<div class="duo">
+<div class="node actual"><strong>CORE</strong><small>core_dut</small></div>
+<div class="bus">Addr[11:2], W_Data, control<b>→</b><b>←</b>R_Data</div>
+<div class="node actual"><strong>RAM</strong><small>ram_dut<br>1024 × 32</small></div>
+</div>
+<div class="arrow">↓ <small>estado observado a través de intf.cb</small></div>
+<div class="observe"><span>PC_out</span><span>32 registros</span><span>1024 palabras RAM</span></div>
+</div>
+<div class="lane ref-lane">
+<div class="lane-name">Referencia independiente</div>
+<div class="node ref"><strong>Scoreboard · scb</strong><small>golden_model(inst)</small></div>
+<div class="arrow">↓</div>
+<div class="node ref"><strong>Decodifica y calcula</strong><small>Semántica de la instrucción, sin usar la ALU del DUT</small></div>
+<div class="arrow">↓</div>
+<div class="observe"><span>pc_ref</span><span>registros_ref</span><span>memoria_ref</span></div>
+</div>
+</div>
+<div class="merge">↓ estado real &nbsp;&nbsp; frente a &nbsp;&nbsp; estado esperado ↓</div>
+<div class="node ok"><strong>scb.comprobar() · compara los dos estados</strong><small>Si hay diferencias, registra la instrucción y los valores incoherentes.</small></div>
+<div class="arrow">↓</div>
+<div class="node"><strong>Covergroup · cvg</strong><small>Cuenta instrucciones, casos límite y combinaciones probadas.</small></div>
+<div class="legend"><span><i class="dot"></i>Diseño bajo prueba</span><span><i class="dot purple"></i>Referencia software</span><span><i class="dot green"></i>Comprobación</span></div>
+</div>
+<figcaption>El módulo superior <code>tb_singlecycle_avanzado</code> une el program, la interface y el adapter; genera el reloj y contiene las aserciones concurrentes.</figcaption>
+</figure>
+<div class="cols">
+<div class="panel"><h3>¿Por qué hay una interface?</h3><p>Agrupa las señales. <code>dut</code> ve ROM_Ins y RSTn como entradas; <code>tb</code> genera esas señales y lee las respuestas por <code>cb</code>.</p><p class="small"><strong>RAM_R_Data:</strong> sale de la RAM hacia el CORE y también se puede observar desde el testbench.</p></div>
+<div class="panel"><h3>¿Por qué leer registros y RAM completos?</h3><p>El adapter usa acceso jerárquico para <strong>observar</strong> el estado, no para escribirlo. Así se detecta incluso una escritura accidental en un registro o palabra que no debía cambiar.</p></div>
+</div>
+</section>
+
+<section id="ciclo">
+<h2>2. ¿Cómo se ejecuta una instrucción?</h2>
+<p><code>ejecutar_instruccion(inst)</code> es la tarea común, tanto si la instrucción es aleatoria como si la hemos escrito a mano.</p>
+<figure class="clock-wrap">
+<div class="clock-grid"><span class="clock-label">CLK</span><div class="squarewave" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+<div class="edge-labels"><span>↓ 0 ns</span><span>↑ 10 ns</span><span>↓ 20 ns</span><span></span></div>
+<div class="timeline">
+<div class="phase"><b>0 ns · bajada</b>Guarda RS1 y RS2 del modelo antes de actualizarlo.</div>
+<div class="phase"><b>+1 ns · estímulo</b><code>cb.ROM_Ins</code> recibe la instrucción.</div>
+<div class="phase"><b>10 ns · subida</b>El CORE y la RAM actualizan su estado.</div>
+<div class="phase"><b>20 ns · bajada</b>Se usa el estado muestreado justo antes del flanco, se compara y se registra cobertura.</div>
+</div>
+<figcaption>Tiempo relativo de una instrucción; período de reloj = 20 ns. El desfase de +1 ns pertenece al clocking block.</figcaption>
+</figure>
+<div class="cols">
+<pre><code>clocking cb @(negedge CLK);
+    default input #1step output #1ns;
+    // ...
+endclocking</code></pre>
+<div><p><strong>Entrada #1step:</strong> captura inmediatamente antes de la bajada. <strong>Salida #1ns:</strong> aplica el estímulo un nanosegundo después. El testbench y la actualización del DUT no compiten en el mismo flanco.</p><p class="small">RSTn es activo a cero y se controla fuera del clocking block; durante el reset se aplica un NOP.</p></div>
+</div>
+<div class="note"><strong>¿Por qué conservar los operandos anteriores?</strong> En <code>addi x1, x1, 1</code>, si x1 era −1 termina siendo 0. La cobertura debe contar el operando −1, no el resultado 0. Por eso se guardan antes y se pasan a <code>cvg.sample()</code> después de comprobar.</div>
+</section>
+
+<section id="modelo">
+<h2>3. El Golden Model: comprobar sin copiar el micro</h2>
+<p>En lugar de reproducir el datapath, mantenemos tres variables de referencia y actualizamos lo que la instrucción <em>debería</em> cambiar. El modelo comienza con PC y registros a cero y RAM en X.</p>
+<figure>
+<div class="bitfield" aria-label="Campos del formato R de 32 bits">
+<div><small>31:25</small><b>funct7</b></div><div><small>24:20</small><b>rs2</b></div><div><small>19:15</small><b>rs1</b></div><div><small>14:12</small><b>funct3</b></div><div><small>11:7</small><b>rd</b></div><div><small>6:0</small><b>opcode</b></div>
+</div>
+<figcaption>Ejemplo de formato R: opcode elige la familia; funct3 y, cuando corresponde, el bit 30 identifican la operación. rs1, rs2 y rd son índices de registros (0–31), no sus datos.</figcaption>
+</figure>
+<div class="cols">
+<div class="panel ref"><h3>Ejemplo de referencia</h3><p><code>addi x5, x3, -1</code></p><table><thead><tr><th>Estado</th><th>Antes</th><th>Después</th></tr></thead><tbody><tr><td>x3</td><td>7</td><td>7</td></tr><tr><td>x5</td><td>2</td><td><strong>6</strong></td></tr><tr><td>PC</td><td>0x100</td><td><strong>0x104</strong></td></tr><tr><td>RAM</td><td colspan="2">Sin modificar</td></tr></tbody></table></div>
+<div class="panel actual"><h3>Comprobación real</h3><p>El DUT recibe la misma instrucción. Se comprueba no solo x5, sino todo el estado:</p><div class="observe"><span>1 PC</span><span>32 registros</span><span>1024 palabras</span></div><p><code>!==</code> detecta diferencias incluso si aparecen X/Z. Si ambos valores son X, la comparación no detecta un fallo; para estados que deben ser conocidos existen aserciones específicas.</p></div>
+</div>
+<h3>Cómo se simplifica la ALU de referencia</h3>
+<div class="cols">
+<pre><code>// Esquema de la seleccion
+operando2 = (opcode == 7'b0110011)
+    ? rs2_val : imm_i;
+case (funct3)
+    3'b000: // ADD/SUB/ADDI
+    3'b001: // SLL/SLLI
+    // ...
+endcase</code></pre>
+<div><p>R e I comparten operaciones. Solo cambia el origen del segundo operando. SUB exige formato R y bit 30 activo. Los shifts usan sus cinco bits bajos; las comparaciones con signo utilizan <code>$signed</code>.</p><p>El PC vale por defecto PC + 4; los saltos modifican <code>pc_sig</code>. x0 se fuerza a cero al finalizar.</p></div>
+</div>
+<p class="small"><code>comprobar()</code> llama al modelo, aumenta el contador, acumula las diferencias en un string y guarda cada instrucción fallida en la cola de errores. <code>resumen()</code> presenta los totales al final.</p>
+</section>
+
+<section id="estimulos">
+<h2>4. ¿De dónde salen los datos?</h2>
+<h3>Primero: generar instrucciones válidas</h3>
+<div class="cards3">
+<div class="panel"><h3>Una palabra</h3><code>rand logic [31:0] inst;</code><p class="small">Se aleatorizan campos de la instrucción.</p></div>
+<div class="panel"><h3>Nueve constraints</h3><p>Una por opcode. <code>set_tipo_inst()</code> desactiva todas y activa la elegida.</p></div>
+<div class="panel"><h3>Dos bloques I ALU</h3><p>La misma constraint base. <code>randomize() with</code> separa shifts de las seis operaciones restantes.</p></div>
+</div>
+<p class="small">El inmediato de las operaciones I normales admite muchas más codificaciones que el de los shifts (solo 5 bits de desplazamiento). Separar los bloques evita depender de que aparezcan suficientes shifts al azar.</p>
+<h3>Preparar los registros con instrucciones reales</h3>
+<p>ADDI solo admite 12 bits de inmediato con signo. Para cargar cualquier palabra aleatoria de 32 bits usamos LUI + ADDI.</p>
+<div class="dataword" aria-label="Dato de 32 bits 12345800 dividido en 20 bits altos y 12 bajos"><div class="high"><small>20 bits altos · [31:12]</small><b>12345</b></div><div class="low"><small>12 bits bajos · [11:0]</small><b>800</b></div></div>
+<div class="note"><strong>El truco del signo:</strong> si el bit 11 vale 1, ADDI interpreta la parte baja como negativa. Sumamos uno a la parte alta para compensarlo: <code>parte_alta = dato[31:12] + dato[11]</code>.</div>
+<div class="calc">
+<div class="panel ref"><small>LUI (alta + 1)</small><b>0x12346000</b></div><span class="operator">+</span><div class="panel"><small>ADDI (0x800)</small><b>−2048</b></div><span class="operator">=</span><div class="panel ok"><small>Dato deseado</small><b>0x12345800</b></div>
+</div>
+<div class="cols">
+<div class="panel"><h3>RAM: 4096 instrucciones</h3><p>Se genera un dato de 32 bits con <code>$random</code> por palabra. Se carga en x1 y se escribe con SW.</p><div class="pipeline"><div><strong>LUI</strong>alta</div><div><strong>ADDI</strong>baja</div><div><strong>SW</strong>0(x2)</div><div><strong>ADDI</strong>x2 += 4</div></div><small>1024 palabras × 4 instrucciones. x2 empieza en 0 y termina en 4096. Las direcciones usadas son 0, 4, …, 4092.</small></div>
+<div class="panel"><h3>Registros: 62 instrucciones</h3><p>Se renuevan los 31 registros modificables mediante dos instrucciones por registro. x0 no se modifica.</p><p class="small">Cada 100 iteraciones aleatorias de R e I (ALU y shifts), y antes de B y de los opcodes exclusivos. Así se evita que los operandos acaben teniendo siempre valores muy parecidos.</p></div>
+</div>
+<p class="small">Escribir directamente en el banco por jerarquía también es una técnica posible para aislar operaciones. Aquí preferimos usar instrucciones, de manera que la propia preparación ya queda verificada.</p>
+<h3>Pruebas dirigidas: no esperar a que salga todo por azar</h3>
+<table class="test-cases"><thead><tr><th>Caso</th><th>Ejemplo</th><th>Qué esperamos</th></tr></thead><tbody>
+<tr><td>Desbordamiento 32 bits</td><td>7FFFFFFF + 1</td><td>80000000</td></tr>
+<tr><td>Comparación con/sin signo</td><td>SLT / SLTU<br>FFFFFFFF frente a 1</td><td>1 / 0</td></tr>
+<tr><td>Máscara del desplazamiento</td><td>SLL de 1 por 33</td><td>2 (solo 5 bits bajos)</td></tr>
+<tr><td>Registro inmutable</td><td>addi x0, x0, 1</td><td>x0 = 0</td></tr>
+<tr><td>Salto condicional</td><td>beq x1, x1, 8</td><td>PC + 8, si se cumple</td></tr>
+<tr><td>Memoria</td><td>SW y LW misma dirección</td><td>Se recupera el dato escrito</td></tr>
+</tbody></table>
+<p class="small">También se fuerzan extremos y ceros de los inmediatos I/S/B/U/J, saltos tomados y no tomados, shifts 0, 31, 32, 33, JALR y AUIPC. En particular, los ceros de cada operación I ALU y B completan cruces poco probables.</p>
+</section>
+
+<section id="cobertura">
+<h2>5. ¿Cuándo tenemos suficiente cobertura?</h2>
+<p>No basta contar instrucciones: hay que saber cuáles y en qué condiciones se han ejecutado. Un <code>coverpoint</code> agrupa casos en <code>bins</code>; <code>iff</code> determina cuándo se muestrea.</p>
+<div class="bar" aria-label="31 instrucciones: 10 R, 6 I ALU, 3 I desplazamiento, 6 B y 6 exclusivas"><div class="r">R · 10</div><div class="i">I ALU · 6</div><div class="shift">Shift · 3</div><div class="b">B · 6</div><div class="other">Otras · 6</div></div>
+<p class="small"><strong>31 bins × 100 muestras como mínimo.</strong> Los opcodes exclusivos son LW, SW, JALR, LUI, AUIPC y JAL. El porcentaje de instrucciones se pondera por los bins de cada familia para no dar el mismo peso a familias de tamaños distintos.</p>
+<div class="cols">
+<div class="panel"><h3>¿Qué más cubrimos?</h3><table><tbody><tr><td>rs1, rs2, rd</td><td>32 índices por rol</td></tr><tr><td>Inmediatos I/S/B/U/J</td><td>mín. / − / 0 / + / máx.</td></tr><tr><td>Shamt</td><td>0–31</td></tr><tr><td>Saltos condicionales</td><td>6 × tomado/no tomado = 12</td></tr></tbody></table></div>
+<div class="panel"><h3>Ejemplo: ADD vs SUB</h3><pre><code>cv_r: coverpoint {inst[30], inst[14:12]}
+    iff (intf.RSTn &amp;&amp; inst[6:0] == 7'b0110011) {
+    bins add = {4'b0000};
+    bins sub = {4'b1000};
+    // ...
+}</code></pre><small>El bit 30 distingue ADD de SUB; los tres bits de funct3 completan la selección.</small></div>
+</div>
+<h3>¿Qué añade un cross?</h3>
+<p>Si ADD se ha ejecutado y alguna operación ha tenido un operando negativo, esos dos objetivos por separado no prueban que <strong>ADD haya recibido un operando negativo</strong>. El cross exige la combinación.</p>
+<div class="cross-grid" id="matrices">
+<div class="cross-card"><h3>R × signo RS1</h3><p class="small">10 × 3 = <strong>30 bins</strong> · <code>cr_rs1_r</code></p><table class="matrix" aria-label="R × signo RS1, 30 combinaciones cubiertas"><thead><tr><th>Op.</th><th title="Negativo">−</th><th>Cero</th><th title="Positivo">+</th></tr></thead><tbody><tr><td>ADD</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>SUB</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>SLL</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>SLT</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>SLTU</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>XOR</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>SRL</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>SRA</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>OR</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>AND</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr></tbody></table></div>
+<div class="cross-card"><h3>R × signo RS2</h3><p class="small">10 × 3 = <strong>30 bins</strong> · <code>cr_rs2_r</code></p><table class="matrix" aria-label="R × signo RS2, 30 combinaciones cubiertas"><thead><tr><th>Op.</th><th title="Negativo">−</th><th>Cero</th><th title="Positivo">+</th></tr></thead><tbody><tr><td>ADD</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>SUB</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>SLL</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>SLT</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>SLTU</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>XOR</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>SRL</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>SRA</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>OR</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>AND</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr></tbody></table></div>
+<div class="cross-card"><h3>I ALU × signo inmediato</h3><p class="small">6 × 3 = <strong>18 bins</strong> · <code>cr_imm_alu</code></p><table class="matrix" aria-label="I ALU × signo inmediato, 18 combinaciones cubiertas"><thead><tr><th>Op.</th><th title="Negativo">−</th><th>Cero</th><th title="Positivo">+</th></tr></thead><tbody><tr><td>ADDI</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>SLTI</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>SLTIU</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>XORI</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>ORI</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>ANDI</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr></tbody></table></div>
+<div class="cross-card"><h3>B × signo inmediato</h3><p class="small">6 × 3 = <strong>18 bins</strong> · <code>cr_imm_branch</code></p><table class="matrix" aria-label="B × signo inmediato, 18 combinaciones cubiertas"><thead><tr><th>Op.</th><th title="Negativo">−</th><th>Cero</th><th title="Positivo">+</th></tr></thead><tbody><tr><td>BEQ</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>BNE</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>BLT</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>BGE</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>BLTU</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr><tr><td>BGEU</td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td><td class="hit"><span aria-hidden="true">✓</span><span class="sr-only">Cubierto</span></td></tr></tbody></table></div>
+</div>
+<p class="small"><span class="check">✓</span> Las 96 combinaciones de los cuatro cruces quedaron cubiertas en la simulación validada. Cada bin auxiliar requiere al menos una muestra. Los signos de RS1 y RS2 se cruzan con la instrucción por separado, no simultáneamente.</p>
+<div class="note"><strong>Saltos:</strong> <code>salto_tomado</code> procede del Golden Model. No usamos PC posterior != PC + 4 para inferir el salto: un salto tomado con offset 4 también acaba en PC + 4. El scoreboard comprueba el PC obtenido.</div>
+<h3>Cómo decide el programa cuándo parar</h3>
+<div class="pipeline"><div><strong>1 · RAM</strong>Inicializar todos los datos.</div><div><strong>2 · Dirigidas</strong>Forzar casos difíciles.</div><div><strong>3 · Aleatorias</strong>R / I ALU / I shift / B según cobertura.</div><div><strong>4 · Exclusivas</strong>100 repeticiones por opcode.</div></div>
+<p>Los cuatro bloques aleatorios se repiten con <code>while</code> hasta completar sus objetivos específicos de instrucciones y cruces, desplazamientos o saltos, según el bloque. Si superan las 100.000 iteraciones, <code>$fatal</code> detiene la simulación. La cobertura de registros e inmediatos también se informa al final, pero no todas esas metas tienen un bucle propio que fuerce el 100 %.</p>
+<p class="small">La cobertura es acumulativa (una sola instancia de <code>cvg</code>). Las instrucciones de inicialización y las pruebas dirigidas también cuentan. Se muestrea tras cada comparación: que un bin se cubra por sí solo no garantiza que la instrucción funcione correctamente.</p>
+</section>
+
+<section id="aserciones">
+<h2>6. Aserciones: reglas que deben cumplirse</h2>
+<p>El scoreboard comprueba el <strong>estado final</strong>. Las aserciones concurrentes observan además las señales en el flanco de subida, con los valores anteriores a la actualización del CORE.</p>
+<table class="assertions"><thead><tr><th>Regla</th><th>Qué fallo detectaría</th></tr></thead><tbody>
+<tr><td>PC durante reset</td><td>RSTn = 0 pero PC distinto de cero.</td></tr>
+<tr><td>CORE definido</td><td>PC, instrucción, controles o registros en X/Z después del reset.</td></tr>
+<tr><td>Lectura definida</td><td>MemRead activo con dirección o dato leído desconocido.</td></tr>
+<tr><td>Escritura definida</td><td>MemWrite activo con dirección o dato escrito desconocido.</td></tr>
+<tr><td>x0 = 0</td><td>El registro de cero cambia.</td></tr>
+<tr><td>Control de memoria</td><td>MemRead no coincide con LW, o MemWrite no coincide con SW.</td></tr>
+<tr><td>Dirección LW</td><td>RAM_Addr no es RS1 + inmediato I.</td></tr>
+<tr><td>Dirección y dato SW</td><td>RAM_Addr no es RS1 + inmediato S, o RAM_W_Data no coincide con RS2.</td></tr>
+</tbody></table>
+<div class="cols">
+<div class="panel"><h3>Ejemplo: LW</h3><p>Con RS1 = 0x1000 e inmediato = 0, se espera una dirección completa de 0x1000. La RAM física solo recibe 10 bits de índice.</p><div class="dataword"><div class="high"><small>0x00001000</small><b>4096</b></div><div class="low"><small>[11:2]</small><b>0</b></div></div></div>
+<div class="panel"><h3>¿Por qué no basta la RAM?</h3><p>Las direcciones 0 y 4096 seleccionan la misma palabra. Si el CORE generara 0 cuando debería generar 4096, la lectura podría devolver el dato correcto por casualidad. La aserción detecta el error en el bus completo.</p><p class="small">Se usan los registros previos del DUT para comprobar esa relación de señales; el scoreboard sigue comprobando de forma independiente los resultados.</p></div>
+</div>
+<p class="small"><code>disable iff</code> desactiva las propiedades que no proceden durante el reset. Las de buses de memoria solo exigen valores definidos cuando se utilizan. Cada fallo incrementa <code>fallos_prop</code>.</p>
+</section>
+
+<section id="validacion">
+<h2>7. Qué hemos conseguido y qué no</h2>
+<div class="cols">
+<div class="panel ok"><h3>Simulación de Questa (1/01/2027)</h3><pre><code>Comprobadas: 10104
+Correctas:   10104
+Fallidas:    0
+Fallos de aserciones: 0
+Cobertura global: 100.00%
+Tiempo: 202120 ns</code></pre><p class="small">Todos los objetivos mostrados, incluidos los cuatro cross, llegaron al 100 %. El <code>$stop</code> final es intencionado.</p></div>
+<div class="panel"><h3>Alcance real</h3><ul><li>31 instrucciones de TinuC SingleCycle.</li><li>CORE y RAM reales; PC, registros y memoria comparados.</li><li>Sin ROM física: comprobamos la aritmética del PC, no la búsqueda de instrucciones ni un programa completo.</li><li>Sin excepciones de alineación o rango: la RAM usa RAM_Addr[11:2] y el modelo reproduce el mismo indexado.</li><li>No verifica aún el pipeline ni sus riesgos.</li></ul></div>
+</div>
+<div class="note warn"><strong>100 % de cobertura no significa ausencia demostrada de errores.</strong> Significa que se alcanzaron todos los casos definidos y mostrados en esta ejecución, sin fallos detectados. No cubre todas las combinaciones posibles de operandos ni todo RV32I.</div>
+<p><strong>En una frase:</strong> generamos instrucciones válidas, ejecutamos cada una en el procesador real y en una referencia independiente, comparamos el estado completo y usamos cobertura y aserciones para controlar tanto la diversidad de pruebas como las reglas del diseño.</p>
+</section>
+<footer class="footer">Fuente: <a href="https://github.com/paabloaarr/MicrocontroladorRISC/blob/(FASE-2)-tb_singlecycle_avanzado/Verificacion/tb_singlecycle_avanzado.sv">tb_singlecycle_avanzado.sv · rama (FASE-2)-tb_singlecycle_avanzado</a>. Blob comprobado: <code>591c7043426a6f3678a02b6cc300e000c3b2e72e</code>. Resultados de Questa aportados por el equipo el 1/01/2027. Guía explicativa complementaria, no memoria oficial del proyecto.</footer>
+</main></body></html>
