@@ -1,0 +1,54 @@
+### Sucesion de Fibonacci - version con NOPs, sin jalr
+# Datapath de la pagina 34: sin forwarding, sin bypass, sin deteccion de riesgos ni flush.
+#   datos: 3 instrucciones entre quien escribe un registro y quien lo lee
+#   salto: 3 NOPs detras de cada salto (PCSrc se decide en MEM)
+#
+# x1: N   x2: f   x3: f-1   x4: f-2   x5: contador
+# x6: puntero de memoria
+
+## Carga de registros
+        addi x1, x0, 31         # N
+        addi x4, x0, 0          # 1er termino
+        addi x3, x0, 1          # 2o termino
+        addi x5, x0, 2          # terminos calculados
+        addi x6, x0, 0          # offset inicial del puntero
+
+## Programa
+        add  x2, x0, x4         # primer termino
+        nop                     # datos: x2
+        nop                     # datos: x2
+        nop                     # datos: x2
+        sw   x2, 0(x6)          # guardo el primer termino
+        addi x6, x6, 4          # siguiente posicion
+        beq  x1, x3, End        # caso especial: N=1
+        nop                     # salto
+        nop                     # salto
+        nop                     # salto
+        add  x2, x0, x3         # segundo termino
+        nop                     # datos: x2
+        nop                     # datos: x2
+        nop                     # datos: x2
+        sw   x2, 0(x6)          # guardo el segundo termino
+        addi x6, x6, 4          # siguiente posicion
+        beq  x1, x5, End        # caso especial: N=2
+        nop                     # salto
+        nop                     # salto
+        nop                     # salto
+Loop:
+        beq  x1, x5, End        # contador = N: fin
+        nop                     # salto
+        nop                     # salto
+        nop                     # salto
+        add  x2, x3, x4         # f = f-1 + f-2
+        add  x4, x3, x0         # f-2 (cuenta como 1 de las 3 instrucciones)
+        nop                     # datos: x2
+        nop                     # datos: x2
+        add  x3, x2, x0         # f-1
+        sw   x2, 0(x6)          # guardo el termino
+        addi x6, x6, 4          # siguiente posicion
+        addi x5, x5, 1          # contador + 1
+        j    Loop               # j = jal x0, Loop
+        nop                     # salto
+        nop                     # salto
+        nop                     # salto
+End:
